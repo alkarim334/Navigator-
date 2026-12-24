@@ -19,16 +19,32 @@ if(MV.w>3){const cx=MV.x+MV.w/2,cy=MV.y+X.h/2,h=X.h*2.5/MV.w;MV.w=2.5;MV.x=cx-1.
 if(X.X0<-180||X.X1>180)return kdMsg(kdT('Area melintasi garis 180°, geser sedikit','Area crosses the 180° line, pan a little'));
 if(navigator.onLine===false)return kdMsg(kdT('Perlu internet untuk mengunduh','Internet needed to download'));
 const q=(a,b)=>`%5B(${a.toFixed(4)}):1:(${b.toFixed(4)})%5D`;KDB=1;kdMsg(kdT('Mengunduh kedalaman…','Downloading depths…'));
-const c=new AbortController(),tm=setTimeout(()=>c.abort(),60000);
+try{let A;
+try{A=await kdNoaa(X,q)}catch(e){kdMsg(kdT('Server NOAA lambat, pakai sumber cadangan…','NOAA is slow, using backup source…'));A=await kdTiles(X)}
+await kdDb('readwrite',s=>s.put(A));KDA.push(A);kdMsg(A.src?kdT('Tersimpan (data cadangan, lebih kasar ±1,8 km).','Saved (backup data, coarser ±1.8 km).'):kdT('Tersimpan. Bisa dibuka offline.','Saved. Works offline.'));kdRedraw()}
+catch(e){kdMsg(kdT('Gagal mengunduh atau menyimpan: ','Download or save failed: ')+(e.name=='AbortError'?'timeout':e.message))}
+finally{KDB=0}}
+async function kdNoaa(X,q){const c=new AbortController(),tm=setTimeout(()=>c.abort(),20000);
 try{const r=await fetch(KD_URL+q(X.Y0,X.Y1)+q(X.X0,X.X1),{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);
 const rows=(await r.json()).table.rows,la=[...new Set(rows.map(v=>v[0]))].sort((a,b)=>a-b),lo=[...new Set(rows.map(v=>v[1]))].sort((a,b)=>a-b);
 if(la.length<2||lo.length<2||rows.length!=la.length*lo.length)throw new Error('data');
 const li=new Map(la.map((v,i)=>[v,i])),oi=new Map(lo.map((v,i)=>[v,i])),z=new Int16Array(rows.length);
 rows.forEach(v=>z[li.get(v[0])*lo.length+oi.get(v[1])]=v[2]);
-const A={id:Date.now(),la0:la[0],lo0:lo[0],dla:(la[la.length-1]-la[0])/(la.length-1),dlo:(lo[lo.length-1]-lo[0])/(lo.length-1),ny:la.length,nx:lo.length,z};
-await kdDb('readwrite',s=>s.put(A));KDA.push(A);kdMsg(kdT('Tersimpan. Bisa dibuka offline.','Saved. Works offline.'));kdRedraw()}
-catch(e){kdMsg(kdT('Gagal mengunduh atau menyimpan: ','Download or save failed: ')+(e.name=='AbortError'?'timeout':e.message))}
-finally{clearTimeout(tm);KDB=0}}
+return{id:Date.now(),la0:la[0],lo0:lo[0],dla:(la[la.length-1]-la[0])/(la.length-1),dlo:(lo[lo.length-1]-lo[0])/(lo.length-1),ny:la.length,nx:lo.length,z}}
+finally{clearTimeout(tm)}}
+/* cadangan bila NOAA gagal: AWS Terrain Tiles (Terrarium), laut dari ETOPO1 (±1,8 km). Zoom 8 saja. */
+const KD_T='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/8/';
+async function kdTiles(X){const S8=65536,st=1/120,la=[],lo=[],tiles=new Map();
+for(let v=X.Y0;v<=X.Y1;v+=st)la.push(v);for(let v=X.X0;v<=X.X1;v+=st)lo.push(v);
+const px=o=>Math.min(S8-1,Math.max(0,Math.floor((o+180)/360*S8))),py=a=>Math.floor((1-Math.asinh(Math.tan(a/R2D))/Math.PI)/2*S8);
+const need=new Set();for(const a of la)for(const o of lo)need.add((px(o)>>8)+'/'+(py(a)>>8));
+const c=new AbortController(),tm=setTimeout(()=>c.abort(),30000);
+try{await Promise.all([...need].map(async k=>{const r=await fetch(KD_T+k+'.png',{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);
+const bm=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.drawImage(bm,0,0);tiles.set(k,g.getImageData(0,0,256,256).data)}))}
+finally{clearTimeout(tm)}
+const z=new Int16Array(la.length*lo.length);
+la.forEach((a,j)=>lo.forEach((o,i)=>{const x=px(o),y=py(a),d=tiles.get((x>>8)+'/'+(y>>8)),n=((y&255)*256+(x&255))*4;z[j*lo.length+i]=Math.round(d[n]*256+d[n+1]+d[n+2]/256-32768)}));
+return{id:Date.now(),la0:la[0],lo0:lo[0],dla:st,dlo:st,ny:la.length,nx:lo.length,z,src:'ETOPO1'}}
 /* hapus area yang menutupi titik tengah layar */
 async function kdDel(){const X=p8Ext(),la=(X.Y0+X.Y1)/2,lo=(X.X0+X.X1)/2,h=KDA.filter(a=>la>=a.la0&&la<=a.la0+a.dla*a.ny&&lo>=a.lo0&&lo<=a.lo0+a.dlo*a.nx);
 if(!h.length)return kdMsg(kdT('Tidak ada area tersimpan di tengah layar','No saved area at the screen centre'));
@@ -64,4 +80,4 @@ function kdCtl(it){const o=kdS(),row=(k,l)=>`<label style="display:flex;gap:8px;
 return `<div class="l" style="margin-top:8px">${kdT('Angka kedalaman (baru)','Depth numbers (new)')}</div>${row('on',kdT('Tampilkan &amp; zoom dekat','Show &amp; zoom closer'))}${row('day',kdT('Warna siang (area terunduh)','Day colours (saved areas)'))}
 <button class="bt d sm" onclick="kdSet('on',1);kdGet()">${kdT('Unduh area layar ini','Download this view')}</button> <button class="bt d sm" onclick="kdDel()">${kdT('Hapus area ini','Delete this area')}</button>
 <div id="kdmsg" role="status" style="font-size:13px;color:#f2b84b;margin:6px 0">${KDM}</div>
-<div class="s" style="font-size:11px;margin:4px 0">${kdT('Meter, perkiraan GEBCO 2020 (±460 m). Area tersimpan: ','Metres, GEBCO 2020 estimate (±460 m). Saved areas: ')}${KDA.length}. ${kdT('Bukan untuk navigasi.','Not for navigation.')}</div>`}
+<div class="s" style="font-size:11px;margin:4px 0">${kdT('Meter, perkiraan GEBCO 2020 (±460 m). Area tersimpan: ','Metres, GEBCO 2020 estimate (±460 m). Saved areas: ')}${KDA.length}. ${kdT('Cadangan: ETOPO1 NOAA via AWS Terrain Tiles (Mapzen).','Backup: NOAA ETOPO1 via AWS Terrain Tiles (Mapzen).')} ${kdT('Bukan untuk navigasi.','Not for navigation.')}</div>`}

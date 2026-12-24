@@ -1,0 +1,63 @@
+/* © 2026 Alkarim Aprillyanto. Seluruh hak dilindungi. Dilarang menyalin atau menjual ulang tanpa izin tertulis. */
+/* ===== KEDALAMAN v3.0 (angka + warna, per area, offline) =====
+   AI NOTES: fitur baru atas perintah pemilik. Data GEBCO_2020 (~460 m) diunduh sekali lewat NOAA ERDDAP, disimpan di IndexedDB 'nv-kd'.
+   Pengaturan di S.set.kd {on,day}. Dipanggil dari mvApplyNow & p8Ctl; batas zoom lewat kdMin(). BUKAN untuk navigasi. */
+const KD_URL='https://coastwatch.pfeg.noaa.gov/erddap/griddap/GEBCO_2020.json?elevation';
+let KDA=[],KDB=0,KDREADY=0;
+const kdS=()=>Object.assign({on:0,day:0},S.set.kd);
+const kdT=(i,e)=>LG=='en'?e:i;
+function kdMin(){return kdS().on?0.5:4}
+function kdDb(mode,fn){return new Promise((ok,no)=>{const o=indexedDB.open('nv-kd',1);o.onupgradeneeded=()=>o.result.createObjectStore('a',{keyPath:'id'});o.onerror=()=>no(o.error);o.onsuccess=()=>{const db=o.result,tx=db.transaction('a',mode),rq=fn(tx.objectStore('a'));tx.oncomplete=()=>{db.close();ok(rq&&rq.result)};tx.onabort=tx.onerror=()=>{db.close();no(tx.error)}}})}
+const kdRedraw=()=>{if(typeof MV!='undefined'&&MV&&document.getElementById('mp'))mvApply()};
+kdDb('readonly',s=>s.getAll()).then(r=>{KDA=r||[];KDREADY=1;kdRedraw()}).catch(()=>{KDREADY=1});
+function kdSet(k,v){S.set.kd={...kdS(),[k]:v?1:0};persist();kdRedraw()}
+async function kdGet(){if(KDB)return;const X=p8Ext();
+if(MV.w>3)return toast(kdT('Perbesar dulu sampai area pelabuhan (lebar ±100 km), lalu unduh','Zoom in to about 100 km wide first, then download'));
+if(X.X0<-180||X.X1>180)return toast(kdT('Area melintasi garis 180°, geser sedikit','Area crosses the 180° line, pan a little'));
+if(navigator.onLine===false)return toast(kdT('Perlu internet untuk mengunduh','Internet needed to download'));
+const q=(a,b)=>`%5B(${a.toFixed(4)}):1:(${b.toFixed(4)})%5D`;KDB=1;toast(kdT('Mengunduh kedalaman…','Downloading depths…'));
+const c=new AbortController(),tm=setTimeout(()=>c.abort(),60000);
+try{const r=await fetch(KD_URL+q(X.Y0,X.Y1)+q(X.X0,X.X1),{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);
+const rows=(await r.json()).table.rows,la=[...new Set(rows.map(v=>v[0]))].sort((a,b)=>a-b),lo=[...new Set(rows.map(v=>v[1]))].sort((a,b)=>a-b);
+if(la.length<2||lo.length<2||rows.length!=la.length*lo.length)throw new Error('data');
+const li=new Map(la.map((v,i)=>[v,i])),oi=new Map(lo.map((v,i)=>[v,i])),z=new Int16Array(rows.length);
+rows.forEach(v=>z[li.get(v[0])*lo.length+oi.get(v[1])]=v[2]);
+const A={id:Date.now(),la0:la[0],lo0:lo[0],dla:(la[la.length-1]-la[0])/(la.length-1),dlo:(lo[lo.length-1]-lo[0])/(lo.length-1),ny:la.length,nx:lo.length,z};
+await kdDb('readwrite',s=>s.put(A));KDA.push(A);toast(kdT('Tersimpan. Bisa dibuka offline.','Saved. Works offline.'));kdRedraw()}
+catch(e){toast(kdT('Gagal mengunduh atau menyimpan: ','Download or save failed: ')+(e.name=='AbortError'?'timeout':e.message))}
+finally{clearTimeout(tm);KDB=0}}
+/* hapus area yang menutupi titik tengah layar */
+async function kdDel(){const X=p8Ext(),la=(X.Y0+X.Y1)/2,lo=(X.X0+X.X1)/2,h=KDA.filter(a=>la>=a.la0&&la<=a.la0+a.dla*a.ny&&lo>=a.lo0&&lo<=a.lo0+a.dlo*a.nx);
+if(!h.length)return toast(kdT('Tidak ada area tersimpan di tengah layar','No saved area at the screen centre'));
+try{for(const a of h)await kdDb('readwrite',s=>s.delete(a.id));KDA=KDA.filter(a=>!h.includes(a));toast(kdT('Area dihapus','Area deleted'));kdRedraw()}catch(e){toast(kdT('Gagal menghapus','Delete failed'))}}
+/* gambar warna sekali per area & mode; baris disesuaikan ke proyeksi Mercator */
+function kdImg(a,day){const k=day?'iD':'iN';if(a[k])return a[k];
+const y0=my(a.la0+a.dla*(a.ny-.5)),y1=my(a.la0-a.dla*.5),H=a.ny*2,cv=document.createElement('canvas');cv.width=a.nx;cv.height=H;
+const g=cv.getContext('2d'),im=g.createImageData(a.nx,H),C=day?['#f3df8c','#4aa8e8','#90ccf2','#c3e5f8','#ffffff']:['#3a5470','#2a6ea8','#15456f','#0b2b4c','#06182d'],P=C.map(h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)));
+for(let j=0;j<H;j++){const y=y0+(y1-y0)*(j+.5)/H,la=Math.atan(Math.sinh((500-y)*Math.PI/500))*R2D,r=Math.max(0,Math.min(a.ny-1,Math.round((la-a.la0)/a.dla)));
+for(let i=0;i<a.nx;i++){const d=-a.z[r*a.nx+i],c=P[d<=0?0:d<10?1:d<30?2:d<200?3:4],o=(j*a.nx+i)*4;im.data.set([c[0],c[1],c[2],255],o)}}
+g.putImageData(im,0,0);return a[k]=cv.toDataURL()}
+const kdRnd=(a,b,c)=>{let h=Math.imul(a,374761393)^Math.imul(b,668265263)^Math.imul(c,1274126177);h=Math.imul(h^(h>>>13),1103515245);return((h^(h>>>16))>>>0)/4294967296};
+function kdDraw(){const s=document.getElementById('mp');if(!s||!MV)return;let g=document.getElementById('kd');
+if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='kd';g.setAttribute('pointer-events','none')}
+const ref=document.getElementById('bd')||document.getElementById('lx');if(ref&&g.nextElementSibling!==ref)ref.before(g);
+const o=kdS();if(!o.on||MV.w>40){g.innerHTML='';return}
+const X=p8Ext(),px=X.px,day=o.day,seen=new Set();let h='';
+for(let n=KDA.length-1;n>=0;n--){const a=KDA[n],x=mx(a.lo0-a.dlo*.5),w=a.dlo*a.nx/360*1000,y=my(a.la0+a.dla*(a.ny-.5)),ht=my(a.la0-a.dla*.5)-y;
+if(x>MV.x+MV.w||x+w<MV.x||y>MV.y+X.h||y+ht<MV.y)continue;
+h=`<image href="${kdImg(a,day)}" x="${x}" y="${y}" width="${w}" height="${ht}" preserveAspectRatio="none"/>`+h}
+let t='';if(MV.w<=3)for(const a of KDA.slice().reverse()){const cw=a.dlo/360*1000/px,st=Math.max(1,Math.ceil(44/cw)),gi=Math.round(a.lo0/a.dlo),gj=Math.round(a.la0/a.dla);
+const i0=Math.max(0,Math.floor((X.X0-a.lo0)/a.dlo)),i1=Math.min(a.nx-1,Math.ceil((X.X1-a.lo0)/a.dlo)),j0=Math.max(0,Math.floor((X.Y0-a.la0)/a.dla)),j1=Math.min(a.ny-1,Math.ceil((X.Y1-a.la0)/a.dla));
+/* satu angka per blok, di sel acak (tetap, tidak berubah saat digeser); nilai selalu dari titik tempat angka ditulis */
+for(let bj=Math.floor((gj+j0)/st);bj<=Math.floor((gj+j1)/st);bj++)for(let bi=Math.floor((gi+i0)/st);bi<=Math.floor((gi+i1)/st);bi++){
+const key=st+':'+bi+','+bj;if(seen.has(key)||kdRnd(bi,bj,3)<.15)continue;
+const u=.2+.6*kdRnd(bi,bj,1),v=.2+.6*kdRnd(bi,bj,2),ci=Math.floor((bi+u)*st),cj=Math.floor((bj+v)*st),i=ci-gi,j=cj-gj;if(i<0||j<0||i>=a.nx||j>=a.ny)continue;
+const d=-a.z[j*a.nx+i];if(d<=0)continue;seen.add(key);
+/* bila satu sel lebih besar dari blok, geser di dalam sel itu saja */
+const ox=st==1?u-.5:0,oy=st==1?v-.5:0;
+t+=`<text transform="translate(${mx(a.lo0+(i+ox)*a.dlo)} ${my(a.la0+(j+oy)*a.dla)}) scale(${px})" font-size="${10+Math.round(kdRnd(bi,bj,4))}" text-anchor="middle" fill="${day?'#14222e':'#a9d4f7'}">${d}</text>`}}
+g.innerHTML=h+t}
+function kdCtl(it){const o=kdS(),row=(k,l)=>`<label style="display:flex;gap:8px;align-items:center;margin:5px 0;font-size:13px;color:var(--t)"><input type="checkbox" ${o[k]?'checked':''} onchange="kdSet('${k}',this.checked)" style="width:16px;min-height:0;height:16px;padding:0"> ${l}</label>`;
+return `<div class="l" style="margin-top:8px">${kdT('Angka kedalaman (baru)','Depth numbers (new)')}</div>${row('on',kdT('Tampilkan &amp; zoom dekat','Show &amp; zoom closer'))}${row('day',kdT('Warna siang (area terunduh)','Day colours (saved areas)'))}
+<button class="bt d sm" onclick="kdSet('on',1);kdGet()">${kdT('Unduh area layar ini','Download this view')}</button> <button class="bt d sm" onclick="kdDel()">${kdT('Hapus area ini','Delete this area')}</button>
+<div class="s" style="font-size:11px;margin:4px 0">${kdT('Meter, perkiraan GEBCO 2020 (±460 m). Area tersimpan: ','Metres, GEBCO 2020 estimate (±460 m). Saved areas: ')}${KDA.length}. ${kdT('Bukan untuk navigasi.','Not for navigation.')}</div>`}

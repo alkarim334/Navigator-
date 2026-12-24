@@ -10,6 +10,8 @@ const _mn=t=>'<div class="s" style="margin:8px 0;padding:8px 10px;border-left:3p
 
 /* ---- Yang baru (terbaru di atas) ---- */
 const MAN_NEW=[
+['L3.5.2',['Geser dan zoom peta dibuat lebih ringan: garis dan nama digambar ulang setelah gerakan berhenti.','Lighter map panning and zooming: lines and labels redraw after you stop moving.']],
+['L3.5.1',['Animasi laut berhenti di halaman Peta supaya geser dan zoom peta lebih ringan.','The sea animation now stops on the Map page so panning and zooming are lighter.']],
 ['L3.5',['<b>Tampilan Anjungan Malam</b> dengan laut bergerak (tombol 🌊 untuk matikan) dan <b>satu kompas</b> untuk kiblat, haluan, dan arah HP.','<b>Night Bridge look</b> with a moving sea (🌊 button turns it off) and <b>one compass</b> for qibla, heading and phone direction.']],
 ['L3.4',['<b>Scan koordinat dengan AI</b>: tulisan tangan dan layar GPS. Perlu login dan internet.','<b>AI coordinate scan</b>: handwriting and GPS screens. Login and internet required.']],
 ['L3.3',['<b>Peta kedalaman per area</b> (angka, warna, pantai detail, bisa offline), garis jalur mengikuti air di area terunduh, dan simpan/muat <b>file peta</b>.','<b>Depth maps by area</b> (numbers, colours, detailed coast, offline), route line follows water in saved areas, and save/load <b>map files</b>.']],

@@ -10,6 +10,7 @@ const _mn=t=>'<div class="s" style="margin:8px 0;padding:8px 10px;border-left:3p
 
 /* ---- Yang baru (terbaru di atas) ---- */
 const MAN_NEW=[
+['L3.6.2',['Suhu asal dan tujuan tampil di samping nama titik, diambil otomatis saat rute berubah.','Origin and destination temperature shows next to the point name and loads automatically when the route changes.']],
 ['L3.6.1',['Label besar di peta dihapus. Pasang surut hanya di kartu, diperbarui bersama tombol cuaca.','Large map labels removed. Tides are in the card only, updated with the weather button.']],
 ['L3.6',['Keypad koordinat, persetujuan saat login, suhu asal/tujuan dan pasang surut selat (perkiraan), label dobel disembunyikan, berita dicoba ulang lewat jalur cadangan.','Coordinate keypad, login agreement, origin/destination temperature and strait tides (estimates), duplicate labels hidden, news retries through a backup route.']],
 ['L3.5.3',['Warna selat (kuning/merah) sekarang langsung pada garis rute, tanpa garis kedua. Geser peta lebih ringan.','Strait colours (yellow/red) are now on the route line itself, with no second line. Lighter map panning.']],

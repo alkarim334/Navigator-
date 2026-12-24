@@ -37,6 +37,8 @@ function info6(s){let E;try{E=etaCalc()}catch(e){return}if(!E.legs.length)return
 /* Tombol update cuaca (ctLoad) sekaligus memperbarui pasang surut. */
 const ct6=window.ctLoad;if(ct6)window.ctLoad=async()=>{for(const k in C6)delete C6[k];await ct6();run6()};
 
+let ctl6='';
+function need6(){if(!p8Ly().ct||window.CTB||navigator.onLine===false)return;const k=ctPts().map(p=>p.n).join(),m=(S.set.ct&&S.set.ct.m)||{};if(k&&k!==ctl6&&ctPts().some(p=>m[p.n]==null)){ctl6=k;ctLoad()}}
 function run6(){kp6();const b=document.getElementById('nvdis'),m=T6('⚠️ TIDAK UNTUK BERNAVIGASI — hanya perencanaan & perkiraan ETA. Gunakan peta laut resmi & ECDIS.','⚠️ NOT FOR NAVIGATION — planning & ETA estimates only. Use official charts & ECDIS.');if(b&&b.textContent!==m)b.textContent=m;
- const s=document.getElementById('mp');if(s){info6(s);dedup6(s)}}
+ const s=document.getElementById('mp');if(s){need6();info6(s);dedup6(s)}}
 let q6;new MutationObserver(()=>{clearTimeout(q6);q6=setTimeout(run6,350)}).observe(document.documentElement,{childList:true,subtree:true});

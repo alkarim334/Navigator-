@@ -21,7 +21,12 @@ if(navigator.onLine===false)return kdMsg(kdT('Perlu internet untuk mengunduh','I
 const q=(a,b)=>`%5B(${a.toFixed(4)}):1:(${b.toFixed(4)})%5D`;KDB=1;kdMsg(kdT('Mengunduh kedalaman…','Downloading depths…'));
 try{let A;
 try{A=await kdNoaa(X,q)}catch(e){kdMsg(kdT('Server NOAA lambat, pakai sumber cadangan…','NOAA is slow, using backup source…'));A=await kdTiles(X)}
-await kdDb('readwrite',s=>s.put(A));KDA.push(A);kdMsg(A.src?kdT('Tersimpan (data cadangan, lebih kasar ±1,8 km).','Saved (backup data, coarser ±1.8 km).'):kdT('Tersimpan. Bisa dibuka offline.','Saved. Works offline.'));kdRedraw()}
+kdMsg(kdT('Mengambil garis pantai…','Getting coastline…'));try{await kdMask(A)}catch(e){console.warn('pantai',e.message)}
+await kdDb('readwrite',s=>s.put(A));
+/* area lama yang seluruhnya tertutup area baru dibuang */
+const cover=o=>o.lo0>=A.lo0&&o.la0>=A.la0&&o.lo0+o.dlo*o.nx<=A.lo0+A.dlo*A.nx&&o.la0+o.dla*o.ny<=A.la0+A.dla*A.ny;
+if(A.m)for(const o of KDA.filter(cover)){await kdDb('readwrite',s=>s.delete(o.id));KDA=KDA.filter(q=>q!==o)}
+KDA.push(A);kdMsg(!A.m?kdT('Tersimpan, tapi garis pantai detail gagal diambil. Selat sempit bisa terputus, coba unduh lagi.','Saved, but the detailed coastline failed. Narrow straits may look broken, try again.'):A.src?kdT('Tersimpan (data cadangan, lebih kasar ±1,8 km).','Saved (backup data, coarser ±1.8 km).'):kdT('Tersimpan. Bisa dibuka offline.','Saved. Works offline.'));kdRedraw()}
 catch(e){kdMsg(kdT('Gagal mengunduh atau menyimpan: ','Download or save failed: ')+(e.name=='AbortError'?'timeout':e.message))}
 finally{KDB=0}}
 async function kdNoaa(X,q){const c=new AbortController(),tm=setTimeout(()=>c.abort(),20000);
@@ -45,6 +50,31 @@ finally{clearTimeout(tm)}
 const z=new Int16Array(la.length*lo.length);
 la.forEach((a,j)=>lo.forEach((o,i)=>{const x=px(o),y=py(a),d=tiles.get((x>>8)+'/'+(y>>8)),n=((y&255)*256+(x&255))*4;z[j*lo.length+i]=Math.round(d[n]*256+d[n+1]+d[n+2]/256-32768)}));
 return{id:Date.now(),la0:la[0],lo0:lo[0],dla:st,dlo:st,ny:la.length,nx:lo.length,z,src:'ETOPO1'}}
+/* bentuk pantai: poligon air OpenStreetMap (OpenFreeMap, vector tile MVT) digambar jadi topeng 1 bit per piksel,
+   grid sama persis dengan gambar (x bujur, y Mercator). Selat/sungai sempit tetap nyambung walau GEBCO membacanya daratan. */
+const KD_OSM='https://tiles.openfreemap.org/planet';
+const kdBox=a=>({x:mx(a.lo0-a.dlo*.5),w:a.dlo*a.nx/360*1000,y:my(a.la0+a.dla*(a.ny-.5)),h:my(a.la0-a.dla*.5)-my(a.la0+a.dla*(a.ny-.5))});
+const kdScale=a=>Math.max(2,Math.min(8,Math.floor(1600/Math.max(a.nx,a.ny))));
+function kdPb(b){let p=0;const num=()=>{let v=0,m=1,c;do{c=b[p++];v+=(c&127)*m;m*=128}while(c&128);return v};
+return{more:()=>p<b.length,num,sub:()=>{const n=num(),r=b.subarray(p,p+n);p+=n;return r},skip:w=>{if(w==0)num();else if(w==2){const n=num();p+=n}else p+=w==1?8:4}}}
+function kdWater(buf){const out=[],T=kdPb(buf);while(T.more()){const t=T.num();if(t!=26){T.skip(t&7);continue}
+const L=kdPb(T.sub()),f=[];let name='',ext=4096;while(L.more()){const k=L.num();if(k==10)name=new TextDecoder().decode(L.sub());else if(k==18)f.push(L.sub());else if(k==40)ext=L.num();else L.skip(k&7)}
+if(name!='water')continue;for(const b of f){const F=kdPb(b);let type=0,geo=null;while(F.more()){const k=F.num();if(k==24)type=F.num();else if(k==34)geo=F.sub();else F.skip(k&7)}
+if(type==3&&geo)out.push({geo,ext})}}return out}
+function kdPath(g,geo,X,Y){const G=kdPb(geo),zz=()=>{const v=G.num();return v%2?-(v+1)/2:v/2};let x=0,y=0;g.beginPath();
+while(G.more()){const c=G.num(),cmd=c&7,n=c>>>3;if(cmd==7){g.closePath();continue}for(let i=0;i<n;i++){x+=zz();y+=zz();cmd==1?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y))}}g.fill()}
+async function kdMask(a){const c=new AbortController(),tm=setTimeout(()=>c.abort(),45000);
+try{const get=async u=>{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return r};
+const url=(await(await get(KD_OSM)).json()).tiles[0],B=kdBox(a),W=a.nx*kdScale(a),H=a.ny*kdScale(a);
+let z=12,x0,x1,y0,y1,sz;do{z--;sz=1000/2**z;x0=Math.floor(B.x/sz);x1=Math.floor((B.x+B.w)/sz);y0=Math.floor(B.y/sz);y1=Math.floor((B.y+B.h)/sz)}while((x1-x0+1)*(y1-y0+1)>48&&z>8);
+const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';
+const jobs=[];for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++)jobs.push((async()=>{const buf=new Uint8Array(await(await get(url.replace('{z}',z).replace('{x}',tx).replace('{y}',ty))).arrayBuffer());
+for(const f of kdWater(buf))kdPath(g,f.geo,v=>(tx*sz+v/f.ext*sz-B.x)*W/B.w,v=>(ty*sz+v/f.ext*sz-B.y)*H/B.h)})());
+await Promise.all(jobs);const d=g.getImageData(0,0,W,H).data,m=new Uint8Array(Math.ceil(W*H/8));let n=0;
+for(let i=0;i<W*H;i++)if(d[i*4+3]>127){m[i>>3]|=1<<(i&7);n++}
+if(!n)throw new Error('kosong');a.m=m;a.W=W;a.H=H}
+finally{clearTimeout(tm)}}
+const kdBit=(a,i)=>a.m[i>>3]>>(i&7)&1;
 /* hapus area yang menutupi titik tengah layar */
 async function kdDel(){const X=p8Ext(),la=(X.Y0+X.Y1)/2,lo=(X.X0+X.X1)/2,h=KDA.filter(a=>la>=a.la0&&la<=a.la0+a.dla*a.ny&&lo>=a.lo0&&lo<=a.lo0+a.dlo*a.nx);
 if(!h.length)return kdMsg(kdT('Tidak ada area tersimpan di tengah layar','No saved area at the screen centre'));
@@ -52,17 +82,33 @@ try{for(const a of h)await kdDb('readwrite',s=>s.delete(a.id));KDA=KDA.filter(a=
 /* gambar warna sekali per area & mode. Kedalaman diinterpolasi (bilinear) supaya pantai & kontur halus; baris mengikuti Mercator.
    Hanya tampilan: ketelitian data tidak bertambah. */
 function kdImg(a,day){const k=day?'iD':'iN';if(a[k])return a[k];
-const S8=Math.max(2,Math.min(8,Math.floor(1600/Math.max(a.nx,a.ny)))),W=a.nx*S8,H=a.ny*S8,y0=my(a.la0+a.dla*(a.ny-.5)),y1=my(a.la0-a.dla*.5),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+const S8=kdScale(a),W=a.nx*S8,H=a.ny*S8,B=kdBox(a),y0=B.y,y1=B.y+B.h,cv=document.createElement('canvas');cv.width=W;cv.height=H;
 const g=cv.getContext('2d'),im=g.createImageData(W,H),hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
-const P=(day?['#f0df98','#67b4ea','#93ccf1','#b9def6','#d9eefb','#f4fafe']:['#3a5470','#2a6ea8','#1b5285','#123e68','#0b2b4c','#06182d']).map(hex),coast=hex(day?'#6b6a3a':'#a9c4e6'),iso=hex(day?'#4f8fc4':'#3f79ad');
-const band=d=>d<=0?0:d<10?1:d<20?2:d<50?3:d<200?4:5,lim=(v,m)=>Math.max(0,Math.min(m,v));let up=new Uint8Array(W);
+/* 0 darat, 1-5 kedalaman, 6 air tanpa data */
+const P=(day?['#f0df98','#67b4ea','#93ccf1','#b9def6','#d9eefb','#f4fafe','#a9c6da']:['#3a5470','#2a6ea8','#1b5285','#123e68','#0b2b4c','#06182d','#27465f']).map(hex),coast=hex(day?'#6b6a3a':'#a9c4e6'),iso=hex(day?'#4f8fc4':'#3f79ad');
+const band=d=>d<10?1:d<20?2:d<50?3:d<200?4:5,lim=(v,m)=>Math.max(0,Math.min(m,v)),M=a.m&&a.W==W&&a.H==H;let up=new Uint8Array(W);
 for(let j=0;j<H;j++){const y=y0+(y1-y0)*(j+.5)/H,la=Math.atan(Math.sinh((500-y)*Math.PI/500))*R2D,r=lim((la-a.la0)/a.dla,a.ny-1),r0=Math.floor(r),r1=Math.min(r0+1,a.ny-1),fr=r-r0,row=new Uint8Array(W);
 for(let i=0;i<W;i++){const c=lim((i+.5)/S8-.5,a.nx-1),c0=Math.floor(c),c1=Math.min(c0+1,a.nx-1),fc=c-c0;
-const d=-((a.z[r0*a.nx+c0]*(1-fc)+a.z[r0*a.nx+c1]*fc)*(1-fr)+(a.z[r1*a.nx+c0]*(1-fc)+a.z[r1*a.nx+c1]*fc)*fr),b=row[i]=band(d);
-let col=P[b];const l=i?row[i-1]:b,u=j?up[i]:b;if(l!=b||u!=b)col=(!b||!l||!u)?coast:iso;
+const z=[a.z[r0*a.nx+c0],a.z[r0*a.nx+c1],a.z[r1*a.nx+c0],a.z[r1*a.nx+c1]],w=[(1-fc)*(1-fr),fc*(1-fr),(1-fc)*fr,fc*fr];let b=0;
+if(M){if(kdBit(a,j*W+i)){let s=0,t=0;for(let n=0;n<4;n++)if(z[n]<0){s-=z[n]*w[n];t+=w[n]}b=t>.001?band(s/t):6}}
+else{const d=-(z[0]*w[0]+z[1]*w[1]+z[2]*w[2]+z[3]*w[3]);b=d<=0?0:band(d)}
+row[i]=b;const l=i?row[i-1]:b,u=j?up[i]:b;let col=P[b];
+if((!b)!=(!l)||(!b)!=(!u))col=coast;else if(b&&b<6&&((l!=b&&l<6)||(u!=b&&u<6)))col=iso;
 const o=(j*W+i)*4;im.data[o]=col[0];im.data[o+1]=col[1];im.data[o+2]=col[2];im.data[o+3]=255}up=row}
 g.putImageData(im,0,0);return a[k]=cv.toDataURL()}
 const kdRnd=(a,b,c)=>{let h=Math.imul(a,374761393)^Math.imul(b,668265263)^Math.imul(c,1274126177);h=Math.imul(h^(h>>>13),1103515245);return((h^(h>>>16))>>>0)/4294967296};
+/* titik angka bertingkat: tiap tingkat zoom hanya MENAMBAH titik; yang sudah tampil tidak pindah atau berubah */
+function kdPts(a,L){a.pt=a.pt||{};if(a.pt[L])return a.pt[L];
+const gi=Math.round(a.lo0/a.dlo),gj=Math.round(a.la0/a.dla),B=kdBox(a),M=a.m&&a.W;
+const ok=(x,y)=>{const i=x-gi,j=y-gj;if(i<0||j<0||i>=a.nx||j>=a.ny||a.z[j*a.nx+i]>=0)return 0;if(!M)return 1;
+const px=Math.floor((mx(a.lo0+i*a.dlo)-B.x)/B.w*a.W),py=Math.floor((my(a.la0+j*a.dla)-B.y)/B.h*a.H);return px>=0&&py>=0&&px<a.W&&py<a.H&&kdBit(a,py*a.W+px)};
+const pick=(l,x,y)=>{const n=2**l;if(x*n>=gi+a.nx||(x+1)*n<=gi||y*n>=gj+a.ny||(y+1)*n<=gj)return null;if(!l)return ok(x,y)?[x,y]:null;
+const st=Math.floor(kdRnd(x,y,l)*4);for(let k=0;k<4;k++){const c=(st+k)&3,r=pick(l-1,2*x+(c&1),2*y+(c>>1));if(r)return r}return null};
+const acc=[];for(let l=7;l>=L;l--){const n=2**l,min=.6*n,grid=new Map(),put=p=>{const k=Math.floor(p[0]/n)+','+Math.floor(p[1]/n);(grid.get(k)||grid.set(k,[]).get(k)).push(p)};acc.forEach(put);
+for(let y=Math.floor(gj/n);y<=Math.floor((gj+a.ny-1)/n);y++)for(let x=Math.floor(gi/n);x<=Math.floor((gi+a.nx-1)/n);x++){const p=pick(l,x,y);if(!p)continue;let near=0;
+const cx=Math.floor(p[0]/n),cy=Math.floor(p[1]/n);for(let v=-1;v<=1&&!near;v++)for(let u=-1;u<=1;u++)if((grid.get((cx+u)+','+(cy+v))||[]).some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<min)){near=1;break}
+if(!near){acc.push(p);put(p)}}}
+return a.pt[L]=acc.map(p=>({k:p[0]+','+p[1],lo:p[0]*a.dlo,la:p[1]*a.dla,d:-a.z[(p[1]-gj)*a.nx+p[0]-gi],s:10+Math.round(kdRnd(p[0],p[1],9))}))}
 function kdDraw(){const s=document.getElementById('mp');if(!s||!MV)return;let g=document.getElementById('kd');
 if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='kd';g.setAttribute('pointer-events','none')}
 const ref=document.getElementById('bd')||document.getElementById('lx');if(ref&&g.nextElementSibling!==ref)ref.before(g);
@@ -71,19 +117,12 @@ const X=p8Ext(),px=X.px,day=o.day,seen=new Set();let h='';
 for(let n=KDA.length-1;n>=0;n--){const a=KDA[n],x=mx(a.lo0-a.dlo*.5),w=a.dlo*a.nx/360*1000,y=my(a.la0+a.dla*(a.ny-.5)),ht=my(a.la0-a.dla*.5)-y;
 if(x>MV.x+MV.w||x+w<MV.x||y>MV.y+X.h||y+ht<MV.y)continue;
 h=`<image href="${kdImg(a,day)}" x="${x}" y="${y}" width="${w}" height="${ht}" preserveAspectRatio="none"/>`+h}
-let t='';if(MV.w<=3)for(const a of KDA.slice().reverse()){const cw=a.dlo/360*1000/px,st=Math.max(1,Math.ceil(38/cw)),gi=Math.round(a.lo0/a.dlo),gj=Math.round(a.la0/a.dla);
-const i0=Math.max(0,Math.floor((X.X0-a.lo0)/a.dlo)),i1=Math.min(a.nx-1,Math.ceil((X.X1-a.lo0)/a.dlo)),j0=Math.max(0,Math.floor((X.Y0-a.la0)/a.dla)),j1=Math.min(a.ny-1,Math.ceil((X.Y1-a.la0)/a.dla));
-/* satu angka per blok, di sel acak (tetap, tidak berubah saat digeser); nilai selalu dari titik tempat angka ditulis */
-for(let bj=Math.floor((gj+j0)/st);bj<=Math.floor((gj+j1)/st);bj++)for(let bi=Math.floor((gi+i0)/st);bi<=Math.floor((gi+i1)/st);bi++){
-const key=st+':'+bi+','+bj;if(seen.has(key)||kdRnd(bi,bj,3)<.15)continue;
-const u=.2+.6*kdRnd(bi,bj,1),v=.2+.6*kdRnd(bi,bj,2),ci=Math.floor((bi+u)*st),cj=Math.floor((bj+v)*st),i=ci-gi,j=cj-gj;if(i<0||j<0||i>=a.nx||j>=a.ny)continue;
-const d=-a.z[j*a.nx+i];if(d<=0)continue;seen.add(key);
-/* bila satu sel lebih besar dari blok, geser di dalam sel itu saja */
-const ox=st==1?u-.5:0,oy=st==1?v-.5:0;
-t+=`<text transform="translate(${mx(a.lo0+(i+ox)*a.dlo)} ${my(a.la0+(j+oy)*a.dla)}) scale(${px})" font-size="${10+Math.round(kdRnd(bi,bj,4))}" text-anchor="middle" fill="${day?'#14222e':'#a9d4f7'}">${d}</text>`}}
+let t='';if(MV.w<=3)for(const a of KDA.slice().reverse()){const cw=a.dlo/360*1000/px,L=Math.max(0,Math.min(7,Math.ceil(Math.log2(32/cw))));
+for(const p of kdPts(a,L)){if(p.lo<X.X0||p.lo>X.X1||p.la<X.Y0||p.la>X.Y1||seen.has(p.k))continue;seen.add(p.k);
+t+=`<text transform="translate(${mx(p.lo)} ${my(p.la)}) scale(${px})" font-size="${p.s}" text-anchor="middle" fill="${day?'#14222e':'#a9d4f7'}">${p.d}</text>`}}
 g.innerHTML=h+t}
 function kdCtl(it){const o=kdS(),row=(k,l)=>`<label style="display:flex;gap:8px;align-items:center;margin:5px 0;font-size:13px;color:var(--t)"><input type="checkbox" ${o[k]?'checked':''} onchange="kdSet('${k}',this.checked)" style="width:16px;min-height:0;height:16px;padding:0"> ${l}</label>`;
 return `<div class="l" style="margin-top:8px">${kdT('Angka kedalaman (baru)','Depth numbers (new)')}</div>${row('on',kdT('Tampilkan &amp; zoom dekat','Show &amp; zoom closer'))}${row('day',kdT('Warna siang (area terunduh)','Day colours (saved areas)'))}
 <button class="bt d sm" onclick="kdSet('on',1);kdGet()">${kdT('Unduh area layar ini','Download this view')}</button> <button class="bt d sm" onclick="kdDel()">${kdT('Hapus area ini','Delete this area')}</button>
 <div id="kdmsg" role="status" style="font-size:13px;color:#f2b84b;margin:6px 0">${KDM}</div>
-<div class="s" style="font-size:11px;margin:4px 0">${kdT('Meter, perkiraan GEBCO 2020 (±460 m). Area tersimpan: ','Metres, GEBCO 2020 estimate (±460 m). Saved areas: ')}${KDA.length}. ${kdT('Cadangan: ETOPO1 NOAA via AWS Terrain Tiles (Mapzen).','Backup: NOAA ETOPO1 via AWS Terrain Tiles (Mapzen).')} ${kdT('Bukan untuk navigasi.','Not for navigation.')}</div>`}
+<div class="s" style="font-size:11px;margin:4px 0">${kdT('Meter, perkiraan GEBCO 2020 (±460 m). Area tersimpan: ','Metres, GEBCO 2020 estimate (±460 m). Saved areas: ')}${KDA.length}. ${kdT('Cadangan: ETOPO1 NOAA via AWS Terrain Tiles (Mapzen).','Backup: NOAA ETOPO1 via AWS Terrain Tiles (Mapzen).')} ${kdT('Pantai','Coast')}: © OpenMapTiles © OpenStreetMap (OpenFreeMap). ${kdT('Area lama: unduh ulang supaya selat nyambung.','Old areas: download again to connect straits.')} ${kdT('Bukan untuk navigasi.','Not for navigation.')}</div>`}

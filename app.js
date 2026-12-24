@@ -14,7 +14,7 @@ const card=x=>`<div class="nvc">${x}</div>`,btn=(a,t,v='',c='')=>`<button class=
 const can=id=>OWN||window.myAccess?.[id]!==false;let PR={};window.NVF=o=>{for(const k in o)if(!can(k)||PR.block?.(k))o[k]=0;return o};
 function guest(m){IN=1;U=P=SUB=null;OWN=0;window.myAccess=null;close();badge();if(typeof go==='function')go();if(m)toast(m)}
 
-function login(reg,msg=''){IN=0;$i('nvme')?.remove();page(card(`<h2>⚓ NAVIGATOR</h2><p class="sus">${h(msg)}</p>${reg?inp('nm','Nama lengkap'):''}${inp('em','Email','','email')}${inp('pw','Password (min. 6)','','password')}${btn(reg?'reg':'in',reg?'Daftar':'Login')}${btn('sw',reg?'Sudah punya akun':'Daftar baru',reg?'':1)}${btn('guest','← Kembali ke peta')}`));PR.ads?.()}
+function login(reg,msg=''){IN=0;$i('nvme')?.remove();page(card(`<h2>⚓ NAVIGATOR</h2><p class="sus">${h(msg)}</p>${reg?inp('nm','Nama lengkap'):''}${inp('em','Email','','email')}${inp('pw','Password (min. 6)','','password')}${agreeHtml()}${btn(reg?'reg':'in',reg?'Daftar':'Login')}${btn('sw',reg?'Sudah punya akun':'Daftar baru',reg?'':1)}${btn('guest','← Kembali ke peta')}`));PR.ads?.()}
 const out=async m=>{IN=0;window.nvSync?.(null);window.myAccess=null;LS.removeItem('nv_c');LS.removeItem('nv_login');await sb.auth.signOut({scope:'local'});guest(m)};
 const gate=(t,x)=>{IN=0;page(card(`<h2>${t}</h2>${x}${wa('butuh bantuan akun')}${btn('retry','Cek lagi')}${btn('out','Logout')}`))};
 const form2=()=>`<p>Tulis alasan memakai HP ini.</p><textarea id="why" placeholder="Alasan (wajib)"></textarea>${btn('dev','Ajukan HP Ke-2')}`;
@@ -66,7 +66,7 @@ const PK=[[1,'pro_price_1_month'],[3,'pro_price_3_month'],[12,'pro_price_12_mont
 function paywall(id){const f=FEAT.find(x=>x.id===id)||{},m=(f.category||'maps')==='maps';
  page(card(`${btn('x','← Kembali')}<h2>🔒 Fitur Terkunci</h2><p><b>${h(f.name||id)}</b>: ${h(f.description||'Buka fitur lengkap Navigator.')}</p><p>Jika ini fitur PRO, pilih paket. Pembayaran manual via transfer.</p>${PK.map(([n,k])=>btn('buy',`${n} Bulan — ${rp(SET[k])}`,n)).join('')}<p></p>${wa('mau beli PRO Navigator '+(f.name||id))}${m?'<p class="pending">⚠️ TIDAK UNTUK BERNAVIGASI. Hanya untuk perencanaan dan perkiraan ETA. Gunakan ENC/peta kertas, ECDIS, dan alat navigasi resmi kapal.</p>':''}`))}
 function buy(n){const price=SET[PK.find(p=>p[0]==n)[1]];pick=n;
- page(card(`${btn('x','← Kembali')}<h2>Transfer ${n} Bulan: ${rp(price)}</h2><p>Minta nomor rekening resmi ke Admin lewat WhatsApp, lalu transfer dan isi form.</p>${wa(`mau transfer PRO ${n} bulan ${rp(price)}, mohon nomor rekening`)}${inp('amt','Nominal',price,'number')}<select id="mon">${PK.map(p=>`<option ${p[0]==n?'selected':''}>${p[0]}</option>`).join('')}</select>${inp('met','Metode (BCA/BRI/Mandiri/DANA)')}<textarea id="prf" placeholder="Keterangan / bukti transfer"></textarea>${btn('paid','Saya Sudah Transfer')}`))}
+ page(card(`${btn('x','← Kembali')}<h2>Transfer ${n} Bulan: ${rp(price)}</h2><p class="sus">${LG=='en'?'PRO purchases are final: no cancellation or refund, except where required by law.':'Pembelian PRO bersifat final: tidak bisa dibatalkan atau dikembalikan, kecuali diwajibkan hukum.'}</p><p>Minta nomor rekening resmi ke Admin lewat WhatsApp, lalu transfer dan isi form.</p>${wa(`mau transfer PRO ${n} bulan ${rp(price)}, mohon nomor rekening`)}${inp('amt','Nominal',price,'number')}<select id="mon">${PK.map(p=>`<option ${p[0]==n?'selected':''}>${p[0]}</option>`).join('')}</select>${inp('met','Metode (BCA/BRI/Mandiri/DANA)')}<textarea id="prf" placeholder="Keterangan / bukti transfer"></textarea>${btn('paid','Saya Sudah Transfer')}`))}
 async function hist(){const r=await q(sb.from('manual_payments').select('*').eq('user_id',U.id).order('created_at',{ascending:false}));
  page(card(btn('x','← Kembali')+'<h2>Riwayat Pembayaran</h2>')+r.map(m=>card(`${rp(m.amount)} · ${m.months} bln · ${h(m.payment_method)}<br><b class="${m.status}">${m.status}</b> · ${tgl(m.created_at)}${m.status==='rejected'?'<br>Tanyakan alasan ke Admin.<br>'+btn('up','Ajukan Ulang')+wa('pembayaran saya ditolak'):''}`)).join(''))}
 
@@ -96,8 +96,8 @@ const feats=async()=>FEAT=await q(sb.from('app_features').select('*').order('cat
 const setS=o=>q(sb.from('app_settings').update({...o,updated_at:new Date().toISOString()}).eq('id',1).select().single()).then(d=>SET=d);
 
 const ACT={guest:()=>guest(),sw:v=>login(+v),out:()=>out(),retry:()=>boot(),x:()=>close(),again:()=>page(card(form2()+btn('out','Logout'))),
- in:async()=>{await q(sb.auth.signInWithPassword({email:val('em'),password:$i('pw').value}));await boot()},
- reg:async()=>{if(!val('nm'))throw Error('Nama wajib diisi');const d=await q(sb.auth.signUp({email:val('em'),password:$i('pw').value,options:{data:{full_name:val('nm'),device_id:DEV},emailRedirectTo:location.origin}}));if(d.session)await boot();else login(0,'Terdaftar. Cek email untuk konfirmasi, lalu login.')},
+ in:async()=>{agreeChk();await q(sb.auth.signInWithPassword({email:val('em'),password:$i('pw').value}));await boot()},
+ reg:async()=>{agreeChk();if(!val('nm'))throw Error('Nama wajib diisi');const d=await q(sb.auth.signUp({email:val('em'),password:$i('pw').value,options:{data:{full_name:val('nm'),device_id:DEV},emailRedirectTo:location.origin}}));if(d.session)await boot();else login(0,'Terdaftar. Cek email untuk konfirmasi, lalu login.')},
  dev:async()=>{if(!val('why'))throw Error('Alasan wajib diisi');await check(val('why'))},
  up:()=>paywall('maps'),buy:v=>buy(+v),hist,
  paid:async()=>{if(!(+val('amt')>0)||!val('met')||!val('prf'))throw Error('Lengkapi semua isian');await q(sb.from('manual_payments').insert({user_id:U.id,email:U.email,amount:+val('amt'),months:+val('mon'),payment_method:val('met'),proof_text:val('prf'),status:'pending'}));await hist();toast('Terkirim, menunggu Admin')},

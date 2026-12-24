@@ -10,6 +10,7 @@ const _mn=t=>'<div class="s" style="margin:8px 0;padding:8px 10px;border-left:3p
 
 /* ---- Yang baru (terbaru di atas) ---- */
 const MAN_NEW=[
+['L3.6',['Keypad koordinat, persetujuan saat login, suhu asal/tujuan dan pasang surut selat (perkiraan), label dobel disembunyikan, berita dicoba ulang lewat jalur cadangan.','Coordinate keypad, login agreement, origin/destination temperature and strait tides (estimates), duplicate labels hidden, news retries through a backup route.']],
 ['L3.5.3',['Warna selat (kuning/merah) sekarang langsung pada garis rute, tanpa garis kedua. Geser peta lebih ringan.','Strait colours (yellow/red) are now on the route line itself, with no second line. Lighter map panning.']],
 ['L3.5.2',['Geser dan zoom peta dibuat lebih ringan: garis dan nama digambar ulang setelah gerakan berhenti.','Lighter map panning and zooming: lines and labels redraw after you stop moving.']],
 ['L3.5.1',['Animasi laut berhenti di halaman Peta supaya geser dan zoom peta lebih ringan.','The sea animation now stops on the Map page so panning and zooming are lighter.']],
@@ -37,6 +38,7 @@ const MAN_NEW=[
 
 /* ---- Bagian manual: [ikon, [judul ID, judul EN], [isi ID, isi EN]] ---- */
 const MAN=[
+['🆕',['Baru di L3.6','New in L3.6'],[_mp('Keypad ada di sebelah kotak koordinat. Suhu dan pasang surut ada di bawah peta (nyalakan lapisan selat). Perkiraan, bukan untuk navigasi.')],[_mp('The keypad is beside the coordinate box. Temperature and tides are below the map (turn on the strait layer). Estimates, not for navigation.')]],
 ['👆',['Tutorial','Tutorial'],[
 _mp('Tutorial install muncul sekali di Chrome Android. Tur fitur muncul sekali setelahnya. Bisa dilewati.'),
 _mp('The install tutorial appears once in Chrome on Android, then the feature tour appears once. Both can be skipped.')

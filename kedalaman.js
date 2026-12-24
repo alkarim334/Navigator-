@@ -154,8 +154,27 @@ const s=kdNear(G,gx(D[i][0]),gy(D[i][1])),t=kdNear(G,gx(D[j][0]),gy(D[j][1])),pa
 if(path)for(const c of kdSimp(path))R.push([B.x+(c[0]+.5)/G.W*B.w,B.y+(c[1]+.5)/G.H*B.h]);else for(let k=i;k<=j;k++)R.push(D[k]);i=j+1}
 if(KDRC.size>60)KDRC.clear();KDRC.set(key,R);out=R}
 return out}
+/* ===== simpan / muat file peta (offline) ===== */
+const kdB64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const kdU8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function kdExport(){if(!KDA.length)return kdMsg(kdT('Belum ada area tersimpan','No saved areas yet'));
+const areas=KDA.map(a=>({id:a.id,la0:a.la0,lo0:a.lo0,dla:a.dla,dlo:a.dlo,ny:a.ny,nx:a.nx,src:a.src,z:kdB64(new Uint8Array(a.z.buffer)),...(a.m?{W:a.W,H:a.H,m:kdB64(a.m)}:{})}));
+const u=URL.createObjectURL(new Blob([JSON.stringify({type:'nv-kd',v:1,areas})],{type:'application/json'})),e=document.createElement('a');
+e.href=u;e.download='peta-kedalaman-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(e);e.click();e.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+kdMsg(kdT('File dibuat ('+areas.length+' area). Cek folder Download.','File created ('+areas.length+' areas). Check Downloads.'))}
+/* periksa isi file sebelum disimpan */
+function kdParse(o){const int=(v,m)=>Number.isInteger(v)&&v>=2&&v<=m,num=Number.isFinite;
+if(!int(o.nx,600)||!int(o.ny,600)||![o.id,o.la0,o.lo0,o.dla,o.dlo].every(num)||!(o.dla>0&&o.dlo>0&&o.dla*o.ny<=3&&o.dlo*o.nx<=3&&Math.abs(o.la0)<=85&&Math.abs(o.lo0)<=180))throw new Error('format');
+const z=kdU8(o.z);if(z.length!=o.nx*o.ny*2)throw new Error('format');
+const a={id:o.id,la0:o.la0,lo0:o.lo0,dla:o.dla,dlo:o.dlo,ny:o.ny,nx:o.nx,z:new Int16Array(z.buffer)};if(o.src)a.src='ETOPO1';
+if(o.m){const m=kdU8(o.m);if(!int(o.W,4800)||!int(o.H,4800)||m.length!=Math.ceil(o.W*o.H/8))throw new Error('format');Object.assign(a,{W:o.W,H:o.H,m})}return a}
+async function kdImport(el){const f=el.files&&el.files[0];el.value='';if(!f)return;
+try{if(f.size>60e6)throw new Error(kdT('file terlalu besar','file too large'));const j=JSON.parse(await f.text());if(j.type!='nv-kd'||!Array.isArray(j.areas)||!j.areas.length)throw new Error(kdT('bukan file peta','not a map file'));
+const A=j.areas.map(kdParse);for(const a of A){await kdDb('readwrite',s=>s.put(a));KDA=KDA.filter(q=>q.id!==a.id);KDA.push(a)}
+KDRC.clear();kdSet('on',1);kdMsg(kdT(A.length+' area dimuat. Buka petanya di lokasi area.',A.length+' areas loaded.'))}
+catch(e){kdMsg(kdT('Gagal memuat file: ','Load failed: ')+e.message)}}
 function kdCtl(it){const o=kdS(),row=(k,l)=>`<label style="display:flex;gap:8px;align-items:center;margin:5px 0;font-size:13px;color:var(--t)"><input type="checkbox" ${o[k]?'checked':''} onchange="kdSet('${k}',this.checked)" style="width:16px;min-height:0;height:16px;padding:0"> ${l}</label>`;
 return `<div class="l" style="margin-top:8px">${kdT('Angka kedalaman (baru)','Depth numbers (new)')}</div>${row('on',kdT('Tampilkan &amp; zoom dekat','Show &amp; zoom closer'))}${row('day',kdT('Warna siang (area terunduh)','Day colours (saved areas)'))}
-<button class="bt d sm" onclick="kdSet('on',1);kdGet()">${kdT('Unduh area layar ini','Download this view')}</button> <button class="bt d sm" onclick="kdDel()">${kdT('Hapus area ini','Delete this area')}</button>
+<button class="bt d sm" onclick="kdSet('on',1);kdGet()">${kdT('Unduh area layar ini','Download this view')}</button> <label class="bt d sm" style="display:inline-block;cursor:pointer">${kdT('Muat file peta','Load map file')}<input type="file" accept=".json,application/json" onchange="kdImport(this)" style="display:none"></label> <button class="bt d sm" onclick="kdExport()">${kdT('Simpan ke file','Save to file')}</button> <button class="bt d sm" onclick="kdDel()">${kdT('Hapus area ini','Delete this area')}</button>
 <div id="kdmsg" role="status" style="font-size:13px;color:#f2b84b;margin:6px 0">${KDM}</div>
 <div class="s" style="font-size:11px;margin:4px 0">${kdT('Meter, perkiraan GEBCO 2020 (±460 m). Area tersimpan: ','Metres, GEBCO 2020 estimate (±460 m). Saved areas: ')}${KDA.length}. ${kdT('Cadangan: ETOPO1 NOAA via AWS Terrain Tiles (Mapzen).','Backup: NOAA ETOPO1 via AWS Terrain Tiles (Mapzen).')} ${kdT('Pantai','Coast')}: © OpenMapTiles © OpenStreetMap (OpenFreeMap). ${kdT('Area lama: unduh ulang supaya selat nyambung.','Old areas: download again to connect straits.')} ${kdT('Bukan untuk navigasi.','Not for navigation.')}</div>`}

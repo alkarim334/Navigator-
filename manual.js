@@ -10,6 +10,7 @@ const _mn=t=>'<div class="s" style="margin:8px 0;padding:8px 10px;border-left:3p
 
 /* ---- Yang baru (terbaru di atas) ---- */
 const MAN_NEW=[
+['L3.3',['<b>Peta kedalaman per area</b> (angka, warna, pantai detail, bisa offline), garis jalur mengikuti air di area terunduh, dan simpan/muat <b>file peta</b>.','<b>Depth maps by area</b> (numbers, colours, detailed coast, offline), route line follows water in saved areas, and save/load <b>map files</b>.']],
 ['L2.5',['<b>Titik saya</b>: folder sendiri, isi lewat foto/GPS/ketik, bisa jadi Asal/Tujuan. Tutorial: pilih bahasa.','<b>My points</b>: own folders, fill by photo/GPS/typing, use as origin/destination. Tutorial: choose language.']],
 ['L2.5',['Menu Sholat: <b>lokasi sendiri</b>, terpisah dari Maps, dengan tombol Sinkron.','Prayer tab: <b>its own location</b>, separate from the map, with Sync buttons.']],
 ['L2.5',['Tombol 📷 di samping <b>+ Titik Baru</b>: scan koordinat dari foto (butuh internet) atau pakai GPS HP. Cek hasilnya sebelum disimpan.','New 📷 button next to <b>+ New Point</b>: scan coordinates from a photo (needs internet) or use phone GPS. Check before saving.']],
@@ -151,7 +152,16 @@ _mp('<b>⬚ Marked areas</b>: the ⬚ map button opens a panel. Choose <b>▭ Re
 _mp('<b>📏 Ruler</b>: unlimited points (A, B, … Z, AA, …). Map lines: <b>dashed blue</b> = sea route, <b>red dotted</b> = straight line cutting across land.')+
 _mp('<b>News</b>: choose <i>News expires after</i> (6 hours to 14 days). Older news is deleted automatically; 🗑 deletes everything.')+
 _mn('Offline: the display and map work fully without internet (page styles are stored on the device). Only weather, temperature and news downloads need internet.')
-]],];
+]],
+['🌊',['Peta kedalaman per area (L3.3)','Depth maps by area (L3.3)'],[
+_mp('Buka <b>📚</b> di peta, bagian <b>Angka kedalaman</b>.')+
+_mu('Taruh pelabuhan di tengah layar, tekan <b>Unduh area layar ini</b> (butuh internet). Bila peta terlalu lebar, otomatis diperbesar ke tengah.','Centang <b>Tampilkan &amp; zoom dekat</b> untuk menampilkannya. <b>Warna siang</b> membuat area terunduh terang.','Angka dalam <b>meter</b>. Angka tampil bila lebar peta sekitar 1° atau kurang; zoom hanya menambah atau mengurangi angka, posisinya tetap.','Warna abu kebiruan (dalam mode siang) = air tanpa data kedalaman.','<b>Hapus area ini</b>: menghapus area di tengah layar.','<b>Simpan ke file</b>: semua area jadi satu file .json di folder Download. <b>Muat file peta</b>: memasukkan file itu tanpa internet, juga di HP lain.','Di area terunduh, gambar garis jalur mengikuti air. <b>Jarak dan ETA tidak berubah.</b>')+
+_mn('BUKAN untuk navigasi. Kedalaman hanya perkiraan (GEBCO ±460 m; sumber cadangan ETOPO1 ±1,8 km). Garis jalur tidak memperhitungkan kedalaman atau TSS. Data tersimpan di browser HP ini dan hilang bila data browser dihapus. Pantai © OpenMapTiles © OpenStreetMap.'),
+_mp('Open <b>📚</b> on the map, section <b>Depth numbers</b>.')+
+_mu('Centre the port on screen and press <b>Download this view</b> (needs internet). If the map is too wide it zooms to the centre automatically.','Tick <b>Show &amp; zoom closer</b> to display it. <b>Day colours</b> makes saved areas light.','Numbers are in <b>metres</b>. They show when the map is about 1° wide or less; zooming only adds or removes numbers, they never move.','Grey-blue (day mode) = water without depth data.','<b>Delete this area</b>: removes the area at the screen centre.','<b>Save to file</b>: all areas into one .json file in Downloads. <b>Load map file</b>: imports it without internet, also on another phone.','In saved areas the drawn route line follows water. <b>Distance and ETA do not change.</b>')+
+_mn('NOT for navigation. Depths are estimates only (GEBCO ±460 m; backup source ETOPO1 ±1.8 km). The route line ignores depth and traffic separation schemes. Data is stored in this phone browser and is lost if browser data is cleared. Coast © OpenMapTiles © OpenStreetMap.')
+]],
+];
 
 function pMan(){const en=LG=='en',i=en?1:0,
 new_=`<details class="cd mt-2" data-m><summary style="font-weight:700;cursor:pointer">🆕 ${en?'What’s new':'Yang baru'}</summary><div style="font-size:15px;line-height:1.55">${_mu(...MAN_NEW.map(x=>'<b>'+x[0]+'</b> — '+x[1][i]))}</div></details>`,

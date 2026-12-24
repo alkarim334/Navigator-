@@ -81,9 +81,21 @@ function strCalc(E){
 const dcm=x=>LG=='en'?x:x.replace('.',','),sWid=m=>m>=1000?dcm((m/1000).toFixed(m>=10000?0:1))+' km ('+dcm((m/1852).toFixed(1))+' nm)':Math.round(m)+' m';
 const sNmz=s=>LG=='en'?s.e:s.n,sNote=s=>LG=='en'?s.ne:s.nt;
 function selatLeg(E){const a=strCalc(E);if(!a.length)return'';return `<div class="s mt-1" style="display:grid;gap:4px"><div><b style="color:#facc15">━ ━</b> Selat/terusan: lebar cukup untuk kapal Anda</div><div><b style="color:#ff3b3b">━ ━</b> Selat/terusan: sempit untuk kapal Anda</div></div>`}
-function selatOvl(E,px,tx){let h='';const r=px*5;strCalc(E).forEach(o=>{if(o.seg.length<1)return;let pts=o.seg.length>1?o.seg:[o.seg[0],[o.seg[0][0]+px,o.seg[0][1]]];if(o.seg.length>1&&typeof kdRoute=='function')try{pts=kdRoute(pts)}catch(e){console.warn('jalur',e.message)}
- h+=`<polyline points="${pts.map(a=>a[0].toFixed(2)+','+a[1].toFixed(2)).join(' ')}" fill="none" stroke="${o.bad?'#ff3b3b':'#facc15'}" stroke-width="4" stroke-dasharray="6 3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
- if(px<1.6){const m=o.seg[Math.floor(o.seg.length/2)];h+=`<text x="${m[0]+r}" y="${m[1]+r*2.2}" ${tx} fill="${o.bad?'#ff9a9a':'#fde68a'}">${esc(sNmz(o.s).replace(/ \(.*\)/,''))}</text>`}});return h}
+/* L3.5.3: warna selat ada di garis rute itu sendiri (tidak ada garis kedua). pts = garis yang sudah digambar. */
+const SLC=new WeakMap();
+function selatParts(a,pts){const c=SLC.get(pts);if(c&&c.a===a)return c.v;
+ const kind=(x,y)=>{const la=Math.atan(Math.sinh((500-y)*Math.PI/500))/D2R,lo=x/1000*360-180;let k=0;
+  for(const o of a)if(sDist(la,lo,o.s.p)<=o.s.r){if(o.bad)return 2;k=1}return k};
+ const v=[];let cur=null;
+ for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i],n=Math.max(1,Math.min(2000,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/.07)));let from=p;
+  for(let j=0;j<n;j++){const at=f=>[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f],m=at((j+.5)/n),k=kind(m[0],m[1]);
+   if(!cur||cur.k!==k){const s=at(j/n);if(cur&&j)cur.p.push(s);cur={k,p:[j?s:from]};v.push(cur)}}
+  cur.p.push(q)}
+ SLC.set(pts,{a,v});return v}
+function selatLine(E,pts,ln){const a=p8Ly().st?strCalc(E):[];if(!a.length||pts.length<2)return ln(pts,'#378ADD','6 4',2);
+ return selatParts(a,pts).map(s=>ln(s.p,['#378ADD','#facc15','#ff3b3b'][s.k],'6 4',s.k?3.5:2)).join('')}
+/* nama selat saja */
+function selatOvl(E,px,tx){let h='';const r=px*5;if(px<1.6)strCalc(E).forEach(o=>{if(!o.seg.length)return;const m=o.seg[Math.floor(o.seg.length/2)];h+=`<text x="${m[0]+r}" y="${m[1]+r*2.2}" ${tx} fill="${o.bad?'#ff9a9a':'#fde68a'}">${esc(sNmz(o.s).replace(/ \(.*\)/,''))}</text>`});return h}
 function SB(k,v){S.set[k]=v;SCC=null;persist();go('pk')}
 function selatCard(E){
  if(!E.legs.length||!(E.spd>0))return'';

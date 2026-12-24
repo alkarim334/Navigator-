@@ -49,12 +49,18 @@ return{id:Date.now(),la0:la[0],lo0:lo[0],dla:st,dlo:st,ny:la.length,nx:lo.length
 async function kdDel(){const X=p8Ext(),la=(X.Y0+X.Y1)/2,lo=(X.X0+X.X1)/2,h=KDA.filter(a=>la>=a.la0&&la<=a.la0+a.dla*a.ny&&lo>=a.lo0&&lo<=a.lo0+a.dlo*a.nx);
 if(!h.length)return kdMsg(kdT('Tidak ada area tersimpan di tengah layar','No saved area at the screen centre'));
 try{for(const a of h)await kdDb('readwrite',s=>s.delete(a.id));KDA=KDA.filter(a=>!h.includes(a));kdMsg(kdT('Area dihapus','Area deleted'));kdRedraw()}catch(e){kdMsg(kdT('Gagal menghapus','Delete failed'))}}
-/* gambar warna sekali per area & mode; baris disesuaikan ke proyeksi Mercator */
+/* gambar warna sekali per area & mode. Kedalaman diinterpolasi (bilinear) supaya pantai & kontur halus; baris mengikuti Mercator.
+   Hanya tampilan: ketelitian data tidak bertambah. */
 function kdImg(a,day){const k=day?'iD':'iN';if(a[k])return a[k];
-const y0=my(a.la0+a.dla*(a.ny-.5)),y1=my(a.la0-a.dla*.5),H=a.ny*2,cv=document.createElement('canvas');cv.width=a.nx;cv.height=H;
-const g=cv.getContext('2d'),im=g.createImageData(a.nx,H),C=day?['#f3df8c','#4aa8e8','#90ccf2','#c3e5f8','#ffffff']:['#3a5470','#2a6ea8','#15456f','#0b2b4c','#06182d'],P=C.map(h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)));
-for(let j=0;j<H;j++){const y=y0+(y1-y0)*(j+.5)/H,la=Math.atan(Math.sinh((500-y)*Math.PI/500))*R2D,r=Math.max(0,Math.min(a.ny-1,Math.round((la-a.la0)/a.dla)));
-for(let i=0;i<a.nx;i++){const d=-a.z[r*a.nx+i],c=P[d<=0?0:d<10?1:d<30?2:d<200?3:4],o=(j*a.nx+i)*4;im.data.set([c[0],c[1],c[2],255],o)}}
+const S8=Math.max(2,Math.min(8,Math.floor(1600/Math.max(a.nx,a.ny)))),W=a.nx*S8,H=a.ny*S8,y0=my(a.la0+a.dla*(a.ny-.5)),y1=my(a.la0-a.dla*.5),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+const g=cv.getContext('2d'),im=g.createImageData(W,H),hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const P=(day?['#f0df98','#67b4ea','#93ccf1','#b9def6','#d9eefb','#f4fafe']:['#3a5470','#2a6ea8','#1b5285','#123e68','#0b2b4c','#06182d']).map(hex),coast=hex(day?'#6b6a3a':'#a9c4e6'),iso=hex(day?'#4f8fc4':'#3f79ad');
+const band=d=>d<=0?0:d<10?1:d<20?2:d<50?3:d<200?4:5,lim=(v,m)=>Math.max(0,Math.min(m,v));let up=new Uint8Array(W);
+for(let j=0;j<H;j++){const y=y0+(y1-y0)*(j+.5)/H,la=Math.atan(Math.sinh((500-y)*Math.PI/500))*R2D,r=lim((la-a.la0)/a.dla,a.ny-1),r0=Math.floor(r),r1=Math.min(r0+1,a.ny-1),fr=r-r0,row=new Uint8Array(W);
+for(let i=0;i<W;i++){const c=lim((i+.5)/S8-.5,a.nx-1),c0=Math.floor(c),c1=Math.min(c0+1,a.nx-1),fc=c-c0;
+const d=-((a.z[r0*a.nx+c0]*(1-fc)+a.z[r0*a.nx+c1]*fc)*(1-fr)+(a.z[r1*a.nx+c0]*(1-fc)+a.z[r1*a.nx+c1]*fc)*fr),b=row[i]=band(d);
+let col=P[b];const l=i?row[i-1]:b,u=j?up[i]:b;if(l!=b||u!=b)col=(!b||!l||!u)?coast:iso;
+const o=(j*W+i)*4;im.data[o]=col[0];im.data[o+1]=col[1];im.data[o+2]=col[2];im.data[o+3]=255}up=row}
 g.putImageData(im,0,0);return a[k]=cv.toDataURL()}
 const kdRnd=(a,b,c)=>{let h=Math.imul(a,374761393)^Math.imul(b,668265263)^Math.imul(c,1274126177);h=Math.imul(h^(h>>>13),1103515245);return((h^(h>>>16))>>>0)/4294967296};
 function kdDraw(){const s=document.getElementById('mp');if(!s||!MV)return;let g=document.getElementById('kd');
@@ -65,7 +71,7 @@ const X=p8Ext(),px=X.px,day=o.day,seen=new Set();let h='';
 for(let n=KDA.length-1;n>=0;n--){const a=KDA[n],x=mx(a.lo0-a.dlo*.5),w=a.dlo*a.nx/360*1000,y=my(a.la0+a.dla*(a.ny-.5)),ht=my(a.la0-a.dla*.5)-y;
 if(x>MV.x+MV.w||x+w<MV.x||y>MV.y+X.h||y+ht<MV.y)continue;
 h=`<image href="${kdImg(a,day)}" x="${x}" y="${y}" width="${w}" height="${ht}" preserveAspectRatio="none"/>`+h}
-let t='';if(MV.w<=3)for(const a of KDA.slice().reverse()){const cw=a.dlo/360*1000/px,st=Math.max(1,Math.ceil(44/cw)),gi=Math.round(a.lo0/a.dlo),gj=Math.round(a.la0/a.dla);
+let t='';if(MV.w<=3)for(const a of KDA.slice().reverse()){const cw=a.dlo/360*1000/px,st=Math.max(1,Math.ceil(38/cw)),gi=Math.round(a.lo0/a.dlo),gj=Math.round(a.la0/a.dla);
 const i0=Math.max(0,Math.floor((X.X0-a.lo0)/a.dlo)),i1=Math.min(a.nx-1,Math.ceil((X.X1-a.lo0)/a.dlo)),j0=Math.max(0,Math.floor((X.Y0-a.la0)/a.dla)),j1=Math.min(a.ny-1,Math.ceil((X.Y1-a.la0)/a.dla));
 /* satu angka per blok, di sel acak (tetap, tidak berubah saat digeser); nilai selalu dari titik tempat angka ditulis */
 for(let bj=Math.floor((gj+j0)/st);bj<=Math.floor((gj+j1)/st);bj++)for(let bi=Math.floor((gi+i0)/st);bi<=Math.floor((gi+i1)/st);bi++){

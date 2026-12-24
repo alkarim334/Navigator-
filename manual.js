@@ -10,6 +10,7 @@ const _mn=t=>'<div class="s" style="margin:8px 0;padding:8px 10px;border-left:3p
 
 /* ---- Yang baru (terbaru di atas) ---- */
 const MAN_NEW=[
+['L3.5',['<b>Tampilan Anjungan Malam</b> dengan laut bergerak (tombol 🌊 untuk matikan) dan <b>satu kompas</b> untuk kiblat, haluan, dan arah HP.','<b>Night Bridge look</b> with a moving sea (🌊 button turns it off) and <b>one compass</b> for qibla, heading and phone direction.']],
 ['L3.4',['<b>Scan koordinat dengan AI</b>: tulisan tangan dan layar GPS. Perlu login dan internet.','<b>AI coordinate scan</b>: handwriting and GPS screens. Login and internet required.']],
 ['L3.3',['<b>Peta kedalaman per area</b> (angka, warna, pantai detail, bisa offline), garis jalur mengikuti air di area terunduh, dan simpan/muat <b>file peta</b>.','<b>Depth maps by area</b> (numbers, colours, detailed coast, offline), route line follows water in saved areas, and save/load <b>map files</b>.']],
 ['L2.5',['<b>Titik saya</b>: folder sendiri, isi lewat foto/GPS/ketik, bisa jadi Asal/Tujuan. Tutorial: pilih bahasa.','<b>My points</b>: own folders, fill by photo/GPS/typing, use as origin/destination. Tutorial: choose language.']],
@@ -175,3 +176,6 @@ return `<div id="man"><button class="bt d sm" onclick="go('more')">${en?'← Bac
 function manFilter(q){const n=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),w=n(q).split(/\s+/).filter(Boolean);let k=0;
 document.querySelectorAll('#man details[data-m]').forEach(d=>{const ok=!w.length||w.every(x=>n(d.textContent).includes(x));d.style.display=ok?'':'none';d.open=!!w.length&&ok;if(ok)k++});
 const e=document.getElementById('mnone');if(e)e.style.display=k?'none':'block'}
+
+/* L3.5: kompas gabungan */
+{const s=MAN.find(x=>x[0]=='🕌');s[2][0]+=_mp('<b>Kompas gabungan:</b> tekan <b>Aktifkan kompas HP</b>, pegang HP datar. 🕋 = kiblat, hijau = haluan yang diisi, segitiga putih = arah HP. Sensor memakai utara magnet, bisa meleset dekat besi. Bukan untuk navigasi.');s[2][1]+=_mp('<b>Combined compass:</b> tap <b>Turn on phone compass</b> and hold the phone flat. 🕋 = qibla, green = entered heading, white triangle = phone direction. The sensor uses magnetic north and can be wrong near steel. Not for navigation.')}

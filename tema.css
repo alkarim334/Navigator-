@@ -1,0 +1,19 @@
+/* © 2026 Alkarim Aprillyanto. Seluruh hak dilindungi. */
+/* AI NOTES: tema "Anjungan Malam". Tampilan saja. Jangan pakai backdrop-filter/transform di .cd (merusak peta layar penuh). */
+html{background:#02060d}body{background:transparent!important}
+#laut{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.cd{background:#0b1726d9!important;border:1px solid #ffffff26!important;border-radius:26px!important}
+.bt{background:#ffb454!important;color:#201000!important;border:1px solid transparent!important;border-radius:18px!important;box-shadow:0 0 22px #ffb45440}
+.bt.d{background:#1b2c42!important;color:#eef6ff!important;border-color:#ffffff30!important;box-shadow:none}
+.bt.x{background:#c9303c!important;color:#fff!important;box-shadow:none}
+.bt:active{filter:brightness(1.2)}
+input,select,textarea{background:#050e1c!important;border-radius:16px!important;border-color:#ffffff2e!important}
+#nv{background:#04101df2!important;border:1px solid #ffffff26!important;border-radius:28px 28px 0 0}
+#nv button{border-radius:20px}#nv button.on{background:#7fdcff1f!important;color:#fff!important;box-shadow:inset 0 -2px #7fdcff}
+#nvx,#nvpw .nvc{background:linear-gradient(170deg,#02060d,#0b2036)!important}
+#nvx .nvc{background:#ffffff10!important;border-radius:26px}
+#nvx button,#nvpw button{border-radius:16px!important}
+#nvpw #nvup{background:#ffb454!important;color:#201000!important;box-shadow:0 0 30px #ffb45466}
+#nvsl>div{border-radius:22px!important;border:1px solid #ffffff38;min-height:170px}
+#nvx .adm .st>div{border-radius:22px;border:1px solid #ffffff26}
+#nvx .adm nav button.on{background:#ffb454!important;color:#201000!important}

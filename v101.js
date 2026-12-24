@@ -81,7 +81,7 @@ function strCalc(E){
 const dcm=x=>LG=='en'?x:x.replace('.',','),sWid=m=>m>=1000?dcm((m/1000).toFixed(m>=10000?0:1))+' km ('+dcm((m/1852).toFixed(1))+' nm)':Math.round(m)+' m';
 const sNmz=s=>LG=='en'?s.e:s.n,sNote=s=>LG=='en'?s.ne:s.nt;
 function selatLeg(E){const a=strCalc(E);if(!a.length)return'';return `<div class="s mt-1" style="display:grid;gap:4px"><div><b style="color:#facc15">━ ━</b> Selat/terusan: lebar cukup untuk kapal Anda</div><div><b style="color:#ff3b3b">━ ━</b> Selat/terusan: sempit untuk kapal Anda</div></div>`}
-function selatOvl(E,px,tx){let h='';const r=px*5;strCalc(E).forEach(o=>{if(o.seg.length<1)return;const pts=o.seg.length>1?o.seg:[o.seg[0],[o.seg[0][0]+px,o.seg[0][1]]];
+function selatOvl(E,px,tx){let h='';const r=px*5;strCalc(E).forEach(o=>{if(o.seg.length<1)return;let pts=o.seg.length>1?o.seg:[o.seg[0],[o.seg[0][0]+px,o.seg[0][1]]];if(o.seg.length>1&&typeof kdRoute=='function')try{pts=kdRoute(pts)}catch(e){console.warn('jalur',e.message)}
  h+=`<polyline points="${pts.map(a=>a[0].toFixed(2)+','+a[1].toFixed(2)).join(' ')}" fill="none" stroke="${o.bad?'#ff3b3b':'#facc15'}" stroke-width="4" stroke-dasharray="6 3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
  if(px<1.6){const m=o.seg[Math.floor(o.seg.length/2)];h+=`<text x="${m[0]+r}" y="${m[1]+r*2.2}" ${tx} fill="${o.bad?'#ff9a9a':'#fde68a'}">${esc(sNmz(o.s).replace(/ \(.*\)/,''))}</text>`}});return h}
 function SB(k,v){S.set[k]=v;SCC=null;persist();go('pk')}

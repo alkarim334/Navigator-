@@ -121,6 +121,39 @@ let t='';if(MV.w<=3)for(const a of KDA.slice().reverse()){const cw=a.dlo/360*100
 for(const p of kdPts(a,L)){if(p.lo<X.X0||p.lo>X.X1||p.la<X.Y0||p.la>X.Y1||seen.has(p.k))continue;seen.add(p.k);
 t+=`<text transform="translate(${mx(p.lo)} ${my(p.la)}) scale(${px})" font-size="${p.s}" text-anchor="middle" fill="${day?'#14222e':'#a9d4f7'}">${p.d}</text>`}}
 g.innerHTML=h+t}
+/* ===== garis jalur auto mengikuti air di area terunduh (TAMPILAN saja; jarak & ETA tidak diubah) =====
+   A* di topeng air OSM; biaya lebih mahal dekat pantai & jauh dari jalur asli. Tidak memperhitungkan kedalaman / TSS. */
+const KDRC=new Map();
+function kdGrid(a){if(a.g)return a.g;const f=2,W=Math.floor(a.W/f),H=Math.floor(a.H/f),d=new Uint8Array(W*H),q=[];
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(kdBit(a,(y*f+1)*a.W+x*f+1))d[i]=8;else q.push(i)}
+for(let h=0;h<q.length;h++){const i=q[h],x=i%W,v=d[i]+1;if(v>=8)continue;for(const n of[x?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(n>=0&&n<d.length&&d[n]>v){d[n]=v;q.push(n)}}
+return a.g={W,H,d}}
+/* sel air terdekat (maks. 25 sel) */
+function kdNear(G,x,y){x=Math.round(x);y=Math.round(y);for(let r=0;r<=25;r++){let best=-1,bd=1e9;for(let v=-r;v<=r;v++)for(let u=-r;u<=r;u++){if(Math.max(Math.abs(u),Math.abs(v))!=r)continue;const X=x+u,Y=y+v;if(X<0||Y<0||X>=G.W||Y>=G.H||!G.d[Y*G.W+X])continue;const k=u*u+v*v;if(k<bd){bd=k;best=Y*G.W+X}}if(best>=0)return best}return -1}
+function kdAstar(G,s,t,off){const{W,H,d}=G,g=new Float32Array(W*H).fill(1e9),from=new Int32Array(W*H).fill(-1),done=new Uint8Array(W*H),F=[],N=[];
+const push=(f,n)=>{let i=F.length;F.push(f);N.push(n);while(i){const p=(i-1)>>1;if(F[p]<=f)break;F[i]=F[p];N[i]=N[p];i=p}F[i]=f;N[i]=n};
+const pop=()=>{const top=N[0],f=F.pop(),n=N.pop();if(F.length){let i=0;for(;;){let c=2*i+1;if(c>=F.length)break;if(c+1<F.length&&F[c+1]<F[c])c++;if(F[c]>=f)break;F[i]=F[c];N[i]=N[c];i=c}F[i]=f;N[i]=n}return top};
+const tx=t%W,ty=t/W|0;g[s]=0;push(0,s);
+while(F.length){const u=pop();if(u==t){const p=[];for(let k=t;k>=0;k=from[k])p.push([k%W,k/W|0]);return p.reverse()}if(done[u])continue;done[u]=1;const x=u%W,y=u/W|0;
+for(let v=-1;v<=1;v++)for(let w=-1;w<=1;w++){const X=x+w,Y=y+v;if((!v&&!w)||X<0||Y<0||X>=W||Y>=H)continue;const n=Y*W+X;if(!d[n]||done[n])continue;
+const c=g[u]+(v&&w?1.414:1)*(1+(8-d[n])*.5+off(n));if(c<g[n]){g[n]=c;from[n]=u;push(c+Math.hypot(X-tx,Y-ty),n)}}}
+return null}
+/* sederhanakan (Douglas-Peucker, 1 sel) */
+function kdSimp(p){if(p.length<3)return p;const[a,b]=[p[0],p[p.length-1]],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;let m=0,k=0;
+for(let i=1;i<p.length-1;i++){const e=Math.abs(dy*(p[i][0]-a[0])-dx*(p[i][1]-a[1]))/l;if(e>m){m=e;k=i}}return m>1?kdSimp(p.slice(0,k+1)).slice(0,-1).concat(kdSimp(p.slice(k))):[a,b]}
+function kdRoute(pts){if(!kdS().on||pts.length<2)return pts;let out=pts;
+for(const a of KDA){if(!a.m)continue;const key=a.id+'|'+out.map(p=>p[0].toFixed(3)+','+p[1].toFixed(3)).join(';');if(KDRC.has(key)){out=KDRC.get(key);continue}
+const B=kdBox(a),G=kdGrid(a),gx=x=>(x-B.x)/B.w*G.W,gy=y=>(y-B.y)/B.h*G.H,inside=p=>p[0]>=B.x&&p[0]<=B.x+B.w&&p[1]>=B.y&&p[1]<=B.y+B.h;
+/* rapatkan garis: kira-kira satu titik per 4 sel di dalam area */
+const step=B.w/G.W*4,D=[out[0]];for(let i=1;i<out.length;i++){const p=out[i-1],q=out[i],n=Math.min(2000,Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/step)));for(let k=1;k<=n;k++)D.push([p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n])}
+/* peta jarak ke jalur asli (kasar) */
+const near=D.filter(inside).map(p=>[gx(p[0]),gy(p[1])]),cell=16,H=new Map();near.forEach(p=>H.set((p[0]/cell|0)+','+(p[1]/cell|0),1));
+const off=n=>{const x=(n%G.W)/cell|0,y=(n/G.W|0)/cell|0;for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++)if(H.has((x+u)+','+(y+v)))return 0;return 1};
+const R=[];let i=0;while(i<D.length){if(!inside(D[i])){R.push(D[i++]);continue}let j=i;while(j+1<D.length&&inside(D[j+1]))j++;
+const s=kdNear(G,gx(D[i][0]),gy(D[i][1])),t=kdNear(G,gx(D[j][0]),gy(D[j][1])),path=s>=0&&t>=0&&kdAstar(G,s,t,off);
+if(path)for(const c of kdSimp(path))R.push([B.x+(c[0]+.5)/G.W*B.w,B.y+(c[1]+.5)/G.H*B.h]);else for(let k=i;k<=j;k++)R.push(D[k]);i=j+1}
+if(KDRC.size>60)KDRC.clear();KDRC.set(key,R);out=R}
+return out}
 function kdCtl(it){const o=kdS(),row=(k,l)=>`<label style="display:flex;gap:8px;align-items:center;margin:5px 0;font-size:13px;color:var(--t)"><input type="checkbox" ${o[k]?'checked':''} onchange="kdSet('${k}',this.checked)" style="width:16px;min-height:0;height:16px;padding:0"> ${l}</label>`;
 return `<div class="l" style="margin-top:8px">${kdT('Angka kedalaman (baru)','Depth numbers (new)')}</div>${row('on',kdT('Tampilkan &amp; zoom dekat','Show &amp; zoom closer'))}${row('day',kdT('Warna siang (area terunduh)','Day colours (saved areas)'))}
 <button class="bt d sm" onclick="kdSet('on',1);kdGet()">${kdT('Unduh area layar ini','Download this view')}</button> <button class="bt d sm" onclick="kdDel()">${kdT('Hapus area ini','Delete this area')}</button>

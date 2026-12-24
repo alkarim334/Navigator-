@@ -3,7 +3,9 @@
    AI NOTES: fitur baru atas perintah pemilik. Data GEBCO_2020 (~460 m) diunduh sekali lewat NOAA ERDDAP, disimpan di IndexedDB 'nv-kd'.
    Pengaturan di S.set.kd {on,day}. Dipanggil dari mvApplyNow & p8Ctl; batas zoom lewat kdMin(). BUKAN untuk navigasi. */
 const KD_URL='https://coastwatch.pfeg.noaa.gov/erddap/griddap/GEBCO_2020.json?elevation';
-let KDA=[],KDB=0,KDREADY=0;
+let KDA=[],KDB=0,KDREADY=0,KDM='';
+/* status tampil di panel; #ts dipindah ke elemen layar penuh agar toast tetap terlihat */
+function kdMsg(m){KDM=m;const e=document.getElementById('kdmsg');if(e)e.textContent=m;const t=document.getElementById('ts'),h=document.fullscreenElement||document.body;if(t&&t.parentNode!==h)h.appendChild(t);toast(m)}
 const kdS=()=>Object.assign({on:0,day:0},S.set.kd);
 const kdT=(i,e)=>LG=='en'?e:i;
 function kdMin(){return kdS().on?0.5:4}
@@ -11,11 +13,12 @@ function kdDb(mode,fn){return new Promise((ok,no)=>{const o=indexedDB.open('nv-k
 const kdRedraw=()=>{if(typeof MV!='undefined'&&MV&&document.getElementById('mp'))mvApply()};
 kdDb('readonly',s=>s.getAll()).then(r=>{KDA=r||[];KDREADY=1;kdRedraw()}).catch(()=>{KDREADY=1});
 function kdSet(k,v){S.set.kd={...kdS(),[k]:v?1:0};persist();kdRedraw()}
-async function kdGet(){if(KDB)return;const X=p8Ext();
-if(MV.w>3)return toast(kdT('Perbesar dulu sampai area pelabuhan (lebar ±100 km), lalu unduh','Zoom in to about 100 km wide first, then download'));
-if(X.X0<-180||X.X1>180)return toast(kdT('Area melintasi garis 180°, geser sedikit','Area crosses the 180° line, pan a little'));
-if(navigator.onLine===false)return toast(kdT('Perlu internet untuk mengunduh','Internet needed to download'));
-const q=(a,b)=>`%5B(${a.toFixed(4)}):1:(${b.toFixed(4)})%5D`;KDB=1;toast(kdT('Mengunduh kedalaman…','Downloading depths…'));
+async function kdGet(){if(KDB)return;let X=p8Ext();
+/* layar terlalu lebar: otomatis zoom ke titik tengah (±1 derajat) */
+if(MV.w>3){const cx=MV.x+MV.w/2,cy=MV.y+X.h/2,h=X.h*2.5/MV.w;MV.w=2.5;MV.x=cx-1.25;MV.y=cy-h/2;mvApply();X=p8Ext()}
+if(X.X0<-180||X.X1>180)return kdMsg(kdT('Area melintasi garis 180°, geser sedikit','Area crosses the 180° line, pan a little'));
+if(navigator.onLine===false)return kdMsg(kdT('Perlu internet untuk mengunduh','Internet needed to download'));
+const q=(a,b)=>`%5B(${a.toFixed(4)}):1:(${b.toFixed(4)})%5D`;KDB=1;kdMsg(kdT('Mengunduh kedalaman…','Downloading depths…'));
 const c=new AbortController(),tm=setTimeout(()=>c.abort(),60000);
 try{const r=await fetch(KD_URL+q(X.Y0,X.Y1)+q(X.X0,X.X1),{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);
 const rows=(await r.json()).table.rows,la=[...new Set(rows.map(v=>v[0]))].sort((a,b)=>a-b),lo=[...new Set(rows.map(v=>v[1]))].sort((a,b)=>a-b);
@@ -23,13 +26,13 @@ if(la.length<2||lo.length<2||rows.length!=la.length*lo.length)throw new Error('d
 const li=new Map(la.map((v,i)=>[v,i])),oi=new Map(lo.map((v,i)=>[v,i])),z=new Int16Array(rows.length);
 rows.forEach(v=>z[li.get(v[0])*lo.length+oi.get(v[1])]=v[2]);
 const A={id:Date.now(),la0:la[0],lo0:lo[0],dla:(la[la.length-1]-la[0])/(la.length-1),dlo:(lo[lo.length-1]-lo[0])/(lo.length-1),ny:la.length,nx:lo.length,z};
-await kdDb('readwrite',s=>s.put(A));KDA.push(A);toast(kdT('Tersimpan. Bisa dibuka offline.','Saved. Works offline.'));kdRedraw()}
-catch(e){toast(kdT('Gagal mengunduh atau menyimpan: ','Download or save failed: ')+(e.name=='AbortError'?'timeout':e.message))}
+await kdDb('readwrite',s=>s.put(A));KDA.push(A);kdMsg(kdT('Tersimpan. Bisa dibuka offline.','Saved. Works offline.'));kdRedraw()}
+catch(e){kdMsg(kdT('Gagal mengunduh atau menyimpan: ','Download or save failed: ')+(e.name=='AbortError'?'timeout':e.message))}
 finally{clearTimeout(tm);KDB=0}}
 /* hapus area yang menutupi titik tengah layar */
 async function kdDel(){const X=p8Ext(),la=(X.Y0+X.Y1)/2,lo=(X.X0+X.X1)/2,h=KDA.filter(a=>la>=a.la0&&la<=a.la0+a.dla*a.ny&&lo>=a.lo0&&lo<=a.lo0+a.dlo*a.nx);
-if(!h.length)return toast(kdT('Tidak ada area tersimpan di tengah layar','No saved area at the screen centre'));
-try{for(const a of h)await kdDb('readwrite',s=>s.delete(a.id));KDA=KDA.filter(a=>!h.includes(a));toast(kdT('Area dihapus','Area deleted'));kdRedraw()}catch(e){toast(kdT('Gagal menghapus','Delete failed'))}}
+if(!h.length)return kdMsg(kdT('Tidak ada area tersimpan di tengah layar','No saved area at the screen centre'));
+try{for(const a of h)await kdDb('readwrite',s=>s.delete(a.id));KDA=KDA.filter(a=>!h.includes(a));kdMsg(kdT('Area dihapus','Area deleted'));kdRedraw()}catch(e){kdMsg(kdT('Gagal menghapus','Delete failed'))}}
 /* gambar warna sekali per area & mode; baris disesuaikan ke proyeksi Mercator */
 function kdImg(a,day){const k=day?'iD':'iN';if(a[k])return a[k];
 const y0=my(a.la0+a.dla*(a.ny-.5)),y1=my(a.la0-a.dla*.5),H=a.ny*2,cv=document.createElement('canvas');cv.width=a.nx;cv.height=H;
@@ -60,4 +63,5 @@ g.innerHTML=h+t}
 function kdCtl(it){const o=kdS(),row=(k,l)=>`<label style="display:flex;gap:8px;align-items:center;margin:5px 0;font-size:13px;color:var(--t)"><input type="checkbox" ${o[k]?'checked':''} onchange="kdSet('${k}',this.checked)" style="width:16px;min-height:0;height:16px;padding:0"> ${l}</label>`;
 return `<div class="l" style="margin-top:8px">${kdT('Angka kedalaman (baru)','Depth numbers (new)')}</div>${row('on',kdT('Tampilkan &amp; zoom dekat','Show &amp; zoom closer'))}${row('day',kdT('Warna siang (area terunduh)','Day colours (saved areas)'))}
 <button class="bt d sm" onclick="kdSet('on',1);kdGet()">${kdT('Unduh area layar ini','Download this view')}</button> <button class="bt d sm" onclick="kdDel()">${kdT('Hapus area ini','Delete this area')}</button>
+<div id="kdmsg" role="status" style="font-size:13px;color:#f2b84b;margin:6px 0">${KDM}</div>
 <div class="s" style="font-size:11px;margin:4px 0">${kdT('Meter, perkiraan GEBCO 2020 (±460 m). Area tersimpan: ','Metres, GEBCO 2020 estimate (±460 m). Saved areas: ')}${KDA.length}. ${kdT('Bukan untuk navigasi.','Not for navigation.')}</div>`}

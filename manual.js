@@ -10,6 +10,7 @@ const _mn=t=>'<div class="s" style="margin:8px 0;padding:8px 10px;border-left:3p
 
 /* ---- Yang baru (terbaru di atas) ---- */
 const MAN_NEW=[
+['L3.4',['<b>Scan koordinat dengan AI</b>: tulisan tangan dan layar GPS. Perlu login dan internet.','<b>AI coordinate scan</b>: handwriting and GPS screens. Login and internet required.']],
 ['L3.3',['<b>Peta kedalaman per area</b> (angka, warna, pantai detail, bisa offline), garis jalur mengikuti air di area terunduh, dan simpan/muat <b>file peta</b>.','<b>Depth maps by area</b> (numbers, colours, detailed coast, offline), route line follows water in saved areas, and save/load <b>map files</b>.']],
 ['L2.5',['<b>Titik saya</b>: folder sendiri, isi lewat foto/GPS/ketik, bisa jadi Asal/Tujuan. Tutorial: pilih bahasa.','<b>My points</b>: own folders, fill by photo/GPS/typing, use as origin/destination. Tutorial: choose language.']],
 ['L2.5',['Menu Sholat: <b>lokasi sendiri</b>, terpisah dari Maps, dengan tombol Sinkron.','Prayer tab: <b>its own location</b>, separate from the map, with Sync buttons.']],
@@ -160,6 +161,10 @@ _mn('BUKAN untuk navigasi. Kedalaman hanya perkiraan (GEBCO ±460 m; sumber cada
 _mp('Open <b>📚</b> on the map, section <b>Depth numbers</b>.')+
 _mu('Centre the port on screen and press <b>Download this view</b> (needs internet). If the map is too wide it zooms to the centre automatically.','Tick <b>Show &amp; zoom closer</b> to display it. <b>Day colours</b> makes saved areas light.','Numbers are in <b>metres</b>. They show when the map is about 1° wide or less; zooming only adds or removes numbers, they never move.','Grey-blue (day mode) = water without depth data.','<b>Delete this area</b>: removes the area at the screen centre.','<b>Save to file</b>: all areas into one .json file in Downloads. <b>Load map file</b>: imports it without internet, also on another phone.','In saved areas the drawn route line follows water. <b>Distance and ETA do not change.</b>')+
 _mn('NOT for navigation. Depths are estimates only (GEBCO ±460 m; backup source ETOPO1 ±1.8 km). The route line ignores depth and traffic separation schemes. Data is stored in this phone browser and is lost if browser data is cleared. Coast © OpenMapTiles © OpenStreetMap.')
+]],
+['✨',['Scan koordinat AI (L3.4)','AI coordinate scan (L3.4)'],[
+_mu('Logbook: tekan logo AI di samping <b>+ Titik baru</b>. Satu posisi GPS: <b>Titik saya / isi koordinat</b>.','Pilih Kamera atau Galeri, lalu periksa teksnya. Bisa diedit.','Jingga = dikoreksi otomatis. Merah = tidak masuk akal.','1 foto berhasil = 1 pemakaian limit gratis.')+_mn('Hasil AI bisa salah. Foto dikirim ke Google (Gemini) untuk dibaca.'),
+_mu('Logbook: press the AI logo next to <b>+ New point</b>. Single GPS position: <b>My points / enter coordinates</b>.','Choose Camera or Gallery, then check the text. It is editable.','Orange = auto-corrected. Red = not plausible.','1 successful photo = 1 free use.')+_mn('AI can be wrong. The photo is sent to Google (Gemini) to be read.')
 ]],
 ];
 

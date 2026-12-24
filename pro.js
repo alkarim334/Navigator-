@@ -12,7 +12,7 @@ async function load(){const sb=a.sb();if(!sb)return;const[x,y]=await Promise.all
  await status()}
 async function status(){const{data}=await a.sb().rpc('use_feature',{p_key:null,p_device:a.dev});if(data&&data.sisa!==undefined){left=data.sisa;until=data.until?Date.parse(data.until):0;a.redraw()}
  if(!rt&&a.sb().channel){rt=a.sb().channel('nv').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(rt.t);rt.t=setTimeout(()=>{load().catch(()=>{});a.poll();if(a.own()&&document.querySelector('#nvx .adm')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))a.admin()},800)}).subscribe()}}
-a.load=load;setInterval(()=>load().catch(()=>{}),3e4);
+a.load=load;window.NVAI=async()=>{const sb=a.sb();if(!sb)return null;const{data}=await sb.auth.getSession();return{token:data.session?.access_token,dev:a.dev,refresh:()=>load().catch(()=>{})}};setInterval(()=>load().catch(()=>{}),3e4);
 const close=()=>{clearInterval(tm);D.getElementById('nvpw')?.remove()};
 function wall(f,r){close();const e=D.createElement('div');e.id='nvpw';e.innerHTML=`<div class="nvc"><h1>🔥</h1><h2>FITUR PRO TERKUNCI</h2><p><b>${h(f.feature_name)}</b></p><p>${h(CF.pro_promo_text)}</p><p><b>${h(CF.pro_price_text)}</b></p><p>Kamu sudah pakai ${CF.free_trial_limit}x gratis.<br>Bisa dipakai lagi dalam <b id="nvcd"></b></p><button id="nvup">LOGIN / UPGRADE KE PRO</button><button id="nvlt">Nanti Dulu</button></div>`;D.body.append(e);
  const t=()=>{const s=Math.max(0,(Date.parse(r.until)-Date.now())/1e3|0);D.getElementById('nvcd').textContent=[s/3600,s/60%60,s%60].map(n=>String(n|0).padStart(2,'0')).join(':')};t();tm=setInterval(t,1000);

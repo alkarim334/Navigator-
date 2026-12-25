@@ -31,6 +31,11 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Buat ikon
+        run: |
+          npm install --no-save @capacitor/assets
+          npx capacitor-assets generate --android
+
       - name: Tambah izin GPS dan notifikasi
         run: |
           MANIFEST=android/app/src/main/AndroidManifest.xml

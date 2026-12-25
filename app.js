@@ -130,7 +130,7 @@ for(const ev of['click','change'])D.addEventListener(ev,e=>{if(e.target.closest(
  else if(ev==='change'&&f==='rute_eta'&&/pilih/.test(el.getAttribute('onchange')))setTimeout(()=>alert('Rute ini dibuat otomatis untuk menghitung ETA. Bukan untuk bernavigasi. Cek kembali dengan peta resmi kapal kamu.'),50)},true);
 const oldGo=window.go;
 window.go=(o=>{let busy=0;return t=>{if(busy)return oldGo(t);busy=1;const f=TAB[t||tab];if(IN&&f&&!can(f)){if(t)paywall(f);t='more'}oldGo(t);busy=0;if(t&&IN)poll()}})();
-PR={poll,h,sb:()=>sb,own:()=>OWN,P:()=>P,U:()=>U,SUB:()=>SUB,dev:DEV,toast,redraw:()=>badge(),login:()=>login(),upgrade:()=>paywall('maps'),SEL,fid,q,btn,card,inp,val,wa,admin,TABS,ACT,T:{},owner:C.owner};window.NVPRO?.(PR);
+PR={poll,h,sb:()=>sb,own:()=>OWN,P:()=>P,U:()=>U,SUB:()=>SUB,dev:DEV,toast,redraw:()=>badge(),login:()=>login(),upgrade:()=>paywall('maps'),SEL,fid,q,btn,card,inp,val,wa,admin,TABS,ACT,T:{},owner:C.owner};window.NVERR={own:()=>OWN,sb:()=>sb};window.NVPRO?.(PR);
 const sp=D.createElement('div');sp.id='nvsp';sp.innerHTML='<i>⚓</i><b>NAVIGATOR</b>';D.body.append(sp);setTimeout(()=>sp.remove(),800);
 page('');boot().catch(e=>gate('Gagal memuat',h(e.message)));setInterval(poll,3e4);addEventListener('online',()=>{if(OFF){OFF=0;boot()}});
 })();

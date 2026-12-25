@@ -1,2 +1,2 @@
 /* SATU-SATUNYA tempat ganti versi. Naikkan setiap deploy. */
-self.APP_VERSION='3.6.5'; /* build 31 */
+self.APP_VERSION='3.7'; /* build 32 */

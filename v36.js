@@ -15,8 +15,8 @@ function kp6(){const t=document.getElementById('sct');if(!t||t.dataset.kp)return
   b.onclick=()=>{let a=t.selectionStart,z=t.selectionEnd;if(c=='⌫'&&a==z)a=Math.max(0,a-1);t.setRangeText(c=='⌫'?'':c=='␣'?' ':c=='↵'?'\n':c,a,z,'end');t.dispatchEvent(new Event('input'))};k.append(b)})}
 
 /* Nama yang sama dan berdekatan hanya ditampilkan sekali. */
-function dedup6(s){const seen=[];s.querySelectorAll('text').forEach(e=>{const n=e.textContent.replace(/\(.*?\)/g,'').trim().toLowerCase();if(!/[a-z]{3}/.test(n))return;const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
- if(seen.some(q=>q.n==n&&Math.hypot(q.x-x,q.y-y)<200))e.style.display='none';else if(r.width)seen.push({n,x,y})})}
+function dedup6(s){const seen=[],V=s.getBoundingClientRect();s.querySelectorAll('text').forEach(e=>{e.style.display='';const n=e.textContent.replace(/\(.*?\)/g,'').trim().toLowerCase();if(!/[a-z]{3}/.test(n))return;const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+ const satu=/canal|terusan|strait|selat/.test(n);if(seen.some(q=>q.n==n&&(satu||Math.hypot(q.x-x,q.y-y)<200)))e.style.display='none';else if(r.width&&x>V.left&&x<V.right&&y>V.top&&y<V.bottom)seen.push({n,x,y})})}
 
 const C6={};
 function get6(u){const c=C6[u];if(c&&Date.now()-c.t<18e5)return c.v;if(!c||!c.w){C6[u]={w:1,t:0};fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}).then(v=>{C6[u]={v,t:Date.now()};run6()}).catch(()=>setTimeout(()=>delete C6[u],60000))}return c&&c.v}
@@ -29,7 +29,7 @@ let zz6=0;
 /* Hanya kartu pasang surut di bawah peta; tidak menggambar apa pun di peta. */
 function info6(s){let E;try{E=etaCalc()}catch(e){return}if(!E.legs.length)return;zz6=E.z;
  const m=(S.set.ct&&S.set.ct.m)||{},list=(typeof ctPts=='function'?ctPts():[]).map((p,i)=>(i?T6('Tujuan','Destination'):T6('Asal','Origin'))+': '+(m[p.n]!=null?m[p.n]+'°C':T6('tekan update cuaca','tap weather update')));
- if(p8Ly().st&&E.spd>0)strCalc(E).forEach(o=>{if(!o.seg.length)return;const q=o.seg[o.seg.length>>1],lo=q[0]/1000*360-180,la=Math.atan(Math.sinh((500-q[1])*Math.PI/500))*180/Math.PI;
+ if(p8Ly().st&&E.spd>0)strCalc(E).forEach(o=>{if(!o.seg.length)return;const nm=sNmz(o.s).replace(/ \(.*\)/,'');if(list.some(l=>l.startsWith('<b>'+nm+'</b>')))return;const q=o.seg[o.seg.length>>1],lo=q[0]/1000*360-180,la=Math.atan(Math.sinh((500-q[1])*Math.PI/500))*180/Math.PI;
   list.push('<b>'+sNmz(o.s).replace(/ \(.*\)/,'')+'</b> ('+T6('tiba ','arrive ')+fmtT(o.t0,zz6)+'): '+tide6(la,lo,o.t0))});
  let c=document.getElementById('v36c');if(!c){c=document.createElement('div');c.id='v36c';c.className='cd mt-3';(s.closest('.cd')||s.parentNode).after(c)}
  const h='<div class="l">'+T6('Suhu & pasang surut','Temperature & tides')+'</div><div class="s">'+list.join('<br>')+'<br><i>'+T6('Perkiraan model Open-Meteo, bukan tabel pasang surut resmi. Bukan untuk navigasi.','Open-Meteo model estimate, not official tide tables. Not for navigation.')+'</i></div>';if(c.dataset.h!==h)c.innerHTML=c.dataset.h=h}
@@ -39,6 +39,6 @@ const ct6=window.ctLoad;if(ct6)window.ctLoad=async()=>{for(const k in C6)delete 
 
 let ctl6='';
 function need6(){if(typeof ctPts!='function'||!p8Ly().ct||window.CTB||navigator.onLine===false)return;const k=ctPts().map(p=>p.n).join(),m=(S.set.ct&&S.set.ct.m)||{};if(k&&k!==ctl6&&ctPts().some(p=>m[p.n]==null)){ctl6=k;ctLoad()}}
-function run6(){try{kp6()}catch(e){console.warn('v36',e.message)}const b=document.getElementById('nvdis'),m=T6('⚠️ TIDAK UNTUK BERNAVIGASI — hanya perencanaan & perkiraan ETA. Gunakan peta laut resmi & ECDIS.','⚠️ NOT FOR NAVIGATION — planning & ETA estimates only. Use official charts & ECDIS.');if(b&&b.textContent!==m)b.textContent=m;
- const s=document.getElementById('mp');if(s){for(const f of [need6,()=>info6(s),()=>dedup6(s)])try{f()}catch(e){console.warn('v36',e.message)}}}
+function run6(){try{kp6()}catch(e){console.warn('v36',e.message);window.nvLapor?.('v36',e.message)}const b=document.getElementById('nvdis'),m=T6('⚠️ TIDAK UNTUK BERNAVIGASI — hanya perencanaan & perkiraan ETA. Gunakan peta laut resmi & ECDIS.','⚠️ NOT FOR NAVIGATION — planning & ETA estimates only. Use official charts & ECDIS.');if(b&&b.textContent!==m)b.textContent=m;
+ const s=document.getElementById('mp');if(s){for(const f of [need6,()=>info6(s),()=>dedup6(s)])try{f()}catch(e){console.warn('v36',e.message);window.nvLapor?.('v36',e.message)}}}
 let q6;new MutationObserver(()=>{clearTimeout(q6);q6=setTimeout(run6,350)}).observe(document.documentElement,{childList:true,subtree:true});

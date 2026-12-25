@@ -8,7 +8,7 @@ function kp6(){const t=document.getElementById('sct');if(!t||t.dataset.kp)return
  const w=t.parentNode,row=document.createElement('div'),k=document.createElement('div');
  row.style.cssText='display:flex;gap:6px;align-items:stretch';w.before(row);row.append(w,k);
  w.style.cssText+=';flex:1 1 50%;min-width:0';k.style.cssText='flex:1 1 50%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px';
- t.inputMode='none';t.style.fontSize='12px';const h=document.getElementById('sch');if(h)h.style.fontSize='12px';
+ t.inputMode='none';t.style.fontSize='10.5px';t.style.padding='6px 3px';const h=document.getElementById('sch');if(h){h.style.fontSize='10.5px';h.style.padding='6px 3px'}
  ['7','8','9','N','4','5','6','S','1','2','3','E','.','0',',','W',':','␣','⌫','↵'].forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c;
   b.style.cssText='min-height:34px;border-radius:8px;border:1px solid #2a3f6b;background:#132545;color:#fff;font-size:17px';
   b.onpointerdown=e=>e.preventDefault();
@@ -39,6 +39,6 @@ const ct6=window.ctLoad;if(ct6)window.ctLoad=async()=>{for(const k in C6)delete 
 
 let ctl6='';
 function need6(){if(!p8Ly().ct||window.CTB||navigator.onLine===false)return;const k=ctPts().map(p=>p.n).join(),m=(S.set.ct&&S.set.ct.m)||{};if(k&&k!==ctl6&&ctPts().some(p=>m[p.n]==null)){ctl6=k;ctLoad()}}
-function run6(){kp6();const b=document.getElementById('nvdis'),m=T6('⚠️ TIDAK UNTUK BERNAVIGASI — hanya perencanaan & perkiraan ETA. Gunakan peta laut resmi & ECDIS.','⚠️ NOT FOR NAVIGATION — planning & ETA estimates only. Use official charts & ECDIS.');if(b&&b.textContent!==m)b.textContent=m;
- const s=document.getElementById('mp');if(s){need6();info6(s);dedup6(s)}}
+function run6(){try{kp6()}catch(e){console.warn('v36',e.message)}const b=document.getElementById('nvdis'),m=T6('⚠️ TIDAK UNTUK BERNAVIGASI — hanya perencanaan & perkiraan ETA. Gunakan peta laut resmi & ECDIS.','⚠️ NOT FOR NAVIGATION — planning & ETA estimates only. Use official charts & ECDIS.');if(b&&b.textContent!==m)b.textContent=m;
+ const s=document.getElementById('mp');if(s){for(const f of [need6,()=>info6(s),()=>dedup6(s)])try{f()}catch(e){console.warn('v36',e.message)}}}
 let q6;new MutationObserver(()=>{clearTimeout(q6);q6=setTimeout(run6,350)}).observe(document.documentElement,{childList:true,subtree:true});

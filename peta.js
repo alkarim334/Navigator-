@@ -42,7 +42,7 @@ if(MV.w>=120)P8OC.forEach(o=>xs.forEach(k=>put(mx(o[3])+k,my(o[2]),en?o[1]:o[0],
 if(MV.w<=520)P8SE.forEach(o=>{const s=SEAS.find(q=>q[0]==o[0]);if(!s)return;xs.forEach(k=>put(mx(o[2])+k,my(o[1]),en?s[1]:s[0],11,oc))});
 const ct=`fill="#dbe8f8" fill-opacity=".85" stroke="#06101d" stroke-width="2.5" style="paint-order:stroke" vector-effect="non-scaling-stroke"`;
 /* suhu asal & tujuan: gaya dan data sama dengan suhu negara */
-if(typeof ctPts=='function'){const E=etaCalc(),p=ctPts()[0],t=p&&E.fromShip?ctTxt(p.n):'';if(t)h+=`<text x="${mx(p.lo)}" y="${my(p.la)+30*px}" text-anchor="middle" font-size="${11*px}" ${ct}>${en?'Origin':'Asal'}${t}</text>`}
+if(typeof ctPts=='function')try{const E=etaCalc(),p=ctPts()[0],t=p&&E.fromShip?ctTxt(p.n):'';if(t)h+=`<text x="${mx(p.lo)}" y="${my(p.la)+30*px}" text-anchor="middle" font-size="${11*px}" ${ct}>${en?'Origin':'Asal'}${t}</text>`}catch(e){console.warn('suhu',e.message)}
 p8Cl().forEach(c=>{const nm=(c.n=='Antarctica'?(en?'Antarctica':'Antartika'):cname(c.n))+(typeof ctTxt=='function'?ctTxt(c.n):''),fs=10,wpx=c.w/360*1000/px;if(wpx<nm.length*fs*0.55*0.85)return;const x0=mx(c.lo),y=my(c.la);xs.forEach(k=>put(x0+k,y,nm,fs,ct))});
 return h}
 /* ---- skala jarak (berlaku untuk lintang di tengah layar) ---- */

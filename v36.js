@@ -28,7 +28,7 @@ function tide6(la,lo,t){const j=get6('https://marine-api.open-meteo.com/v1/marin
 let zz6=0;
 /* Hanya kartu pasang surut di bawah peta; tidak menggambar apa pun di peta. */
 function info6(s){let E;try{E=etaCalc()}catch(e){return}if(!E.legs.length)return;zz6=E.z;
- const m=(S.set.ct&&S.set.ct.m)||{},list=ctPts().map((p,i)=>(i?T6('Tujuan','Destination'):T6('Asal','Origin'))+': '+(m[p.n]!=null?m[p.n]+'°C':T6('tekan update cuaca','tap weather update')));
+ const m=(S.set.ct&&S.set.ct.m)||{},list=(typeof ctPts=='function'?ctPts():[]).map((p,i)=>(i?T6('Tujuan','Destination'):T6('Asal','Origin'))+': '+(m[p.n]!=null?m[p.n]+'°C':T6('tekan update cuaca','tap weather update')));
  if(p8Ly().st&&E.spd>0)strCalc(E).forEach(o=>{if(!o.seg.length)return;const q=o.seg[o.seg.length>>1],lo=q[0]/1000*360-180,la=Math.atan(Math.sinh((500-q[1])*Math.PI/500))*180/Math.PI;
   list.push('<b>'+sNmz(o.s).replace(/ \(.*\)/,'')+'</b> ('+T6('tiba ','arrive ')+fmtT(o.t0,zz6)+'): '+tide6(la,lo,o.t0))});
  let c=document.getElementById('v36c');if(!c){c=document.createElement('div');c.id='v36c';c.className='cd mt-3';(s.closest('.cd')||s.parentNode).after(c)}
@@ -38,7 +38,7 @@ function info6(s){let E;try{E=etaCalc()}catch(e){return}if(!E.legs.length)return
 const ct6=window.ctLoad;if(ct6)window.ctLoad=async()=>{for(const k in C6)delete C6[k];await ct6();run6()};
 
 let ctl6='';
-function need6(){if(!p8Ly().ct||window.CTB||navigator.onLine===false)return;const k=ctPts().map(p=>p.n).join(),m=(S.set.ct&&S.set.ct.m)||{};if(k&&k!==ctl6&&ctPts().some(p=>m[p.n]==null)){ctl6=k;ctLoad()}}
+function need6(){if(typeof ctPts!='function'||!p8Ly().ct||window.CTB||navigator.onLine===false)return;const k=ctPts().map(p=>p.n).join(),m=(S.set.ct&&S.set.ct.m)||{};if(k&&k!==ctl6&&ctPts().some(p=>m[p.n]==null)){ctl6=k;ctLoad()}}
 function run6(){try{kp6()}catch(e){console.warn('v36',e.message)}const b=document.getElementById('nvdis'),m=T6('⚠️ TIDAK UNTUK BERNAVIGASI — hanya perencanaan & perkiraan ETA. Gunakan peta laut resmi & ECDIS.','⚠️ NOT FOR NAVIGATION — planning & ETA estimates only. Use official charts & ECDIS.');if(b&&b.textContent!==m)b.textContent=m;
  const s=document.getElementById('mp');if(s){for(const f of [need6,()=>info6(s),()=>dedup6(s)])try{f()}catch(e){console.warn('v36',e.message)}}}
 let q6;new MutationObserver(()=>{clearTimeout(q6);q6=setTimeout(run6,350)}).observe(document.documentElement,{childList:true,subtree:true});

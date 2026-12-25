@@ -10,6 +10,7 @@ const _mn=t=>'<div class="s" style="margin:8px 0;padding:8px 10px;border-left:3p
 
 /* ---- Yang baru (terbaru di atas) ---- */
 const MAN_NEW=[
+['L3.6.5',['Memperbaiki rute yang tidak tergambar (error ctKey).','Fixed the route not being drawn (ctKey error).']],
 ['L3.6.4',['Kalau ada error di peta, rute tetap digambar dan pesan errornya tampil di layar.','If the map hits an error, the route still draws and the message is shown on screen.']],
 ['L3.6.3',['Angka di kotak koordinat tidak terpotong lagi; pengaman tambahan untuk peta.','Coordinate box no longer cuts off digits; extra safeguards for the map.']],
 ['L3.6.2',['Suhu asal dan tujuan tampil di samping nama titik, diambil otomatis saat rute berubah.','Origin and destination temperature shows next to the point name and loads automatically when the route changes.']],

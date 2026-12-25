@@ -53,6 +53,7 @@ addEventListener('unhandledrejection',e=>{const m=e.reason&&e.reason.message;if(
 /* alarm owner */
 async function alarm(){kirim();const c=sb();let b=document.getElementById('jga');if(!isOwn()||!c){b?.remove();return}
  const{data,error}=await c.from('error_log').select('*').order('waktu',{ascending:false}).limit(30);
+ if(error&&/fetch|network|abort|timeout|load failed/i.test(error.message)){b?.remove();return}
  if(!error&&!data.length){b?.remove();return}
  b=box('jga','right:8px;top:calc(70px + env(safe-area-inset-top,0px));background:#b91c1c;font-weight:700;cursor:pointer');
  b.textContent=error?T('⚠️ Alarm belum aktif','⚠️ Alarm not set up'):'🚨 '+data.length+(data.length==30?'+':'')+' error';
@@ -60,6 +61,6 @@ async function alarm(){kirim();const c=sb();let b=document.getElementById('jga')
   const btn=(t,f)=>{const x=document.createElement('button');x.textContent=t;x.style.cssText='margin:0 8px 8px 0;padding:8px 12px';x.onclick=f;w.append(x)};
   btn(T('Tutup','Close'),()=>w.remove());
   if(!error)btn(T('Tandai selesai (hapus)','Mark resolved (delete)'),async()=>{await c.from('error_log').delete().lte('id',Math.max(...data.map(r=>r.id)));w.remove();alarm()});
-  for(const r of error?[{pesan:T('Jalankan supabase-error.sql di Supabase. ','Run supabase-error.sql in Supabase. ')+error.message}]:data){const d=document.createElement('div');d.style.cssText='border-top:1px solid #374151;padding:6px 0';d.textContent=(r.waktu?new Date(r.waktu).toLocaleString()+' · L'+r.versi+' · '+r.langkah+': ':'')+r.pesan;w.append(d)}}}
+  for(const r of error?[{pesan:T('Tabel alarm belum bisa dibaca: ','The alarm table cannot be read: ')+error.message}]:data){const d=document.createElement('div');d.style.cssText='border-top:1px solid #374151;padding:6px 0';d.textContent=(r.waktu?new Date(r.waktu).toLocaleString()+' · L'+r.versi+' · '+r.langkah+': ':'')+r.pesan;w.append(d)}}}
 const jalan=()=>alarm().catch(()=>{});setTimeout(jalan,6000);setInterval(jalan,60000);
 })();

@@ -10,6 +10,9 @@ const _mn=t=>'<div class="s" style="margin:8px 0;padding:8px 10px;border-left:3p
 
 /* ---- Yang baru (terbaru di atas) ---- */
 const MAN_NEW=[
+['L3.8.1',['Scan AI sekarang juga membaca tanggal logbook. Selalu cocokkan dengan foto.','AI scan now also reads logbook dates. Always compare with the photo.']],
+['L3.8',['Logbook ke ETA: di layar scan, isi tanggal+jam tiap baris lalu tekan Simpan ke catatan posisi. Speed rata-rata mengikuti alur laut dan dipakai di ETA.','Logbook to ETA: on the scan screen, give each line a date+time, then Save to position log. Average speed follows the sea route and is used for ETA.']],
+['L3.7.1',['Alarm tidak lagi muncul hanya karena sinyal putus.','The alarm no longer appears just because the connection dropped.']],
 ['L3.7',['Satu nama untuk tiap selat/terusan. Bila ada error peta, bagian bermasalah dimatikan sementara dan laporan (tanpa lokasi/email) dikirim ke pemilik aplikasi.','One label per strait/canal. If the map hits an error, the affected part is switched off temporarily and a report (no location/email) is sent to the app owner.']],
 ['L3.6.5',['Memperbaiki rute yang tidak tergambar (error ctKey).','Fixed the route not being drawn (ctKey error).']],
 ['L3.6.4',['Kalau ada error di peta, rute tetap digambar dan pesan errornya tampil di layar.','If the map hits an error, the route still draws and the message is shown on screen.']],

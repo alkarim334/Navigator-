@@ -9,7 +9,7 @@ function kp6(){const t=document.getElementById('sct');if(!t||t.dataset.kp)return
  row.style.cssText='display:flex;gap:6px;align-items:stretch';w.before(row);row.append(w,k);
  w.style.cssText+=';flex:1 1 50%;min-width:0';k.style.cssText='flex:1 1 50%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px';
  t.inputMode='none';t.style.fontSize='10.5px';t.style.padding='6px 3px';const h=document.getElementById('sch');if(h){h.style.fontSize='10.5px';h.style.padding='6px 3px'}
- ['7','8','9','N','4','5','6','S','1','2','3','E','.','0',',','W',':','␣','⌫','↵'].forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c;
+ ['7','8','9','N','4','5','6','S','1','2','3','E','.','0',',','W',':','␣','⌫','↵','/'].forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c;
   b.style.cssText='min-height:34px;border-radius:8px;border:1px solid #2a3f6b;background:#132545;color:#fff;font-size:17px';
   b.onpointerdown=e=>e.preventDefault();
   b.onclick=()=>{let a=t.selectionStart,z=t.selectionEnd;if(c=='⌫'&&a==z)a=Math.max(0,a-1);t.setRangeText(c=='⌫'?'':c=='␣'?' ':c=='↵'?'\n':c,a,z,'end');t.dispatchEvent(new Event('input'))};k.append(b)})}

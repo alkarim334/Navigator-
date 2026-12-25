@@ -16,7 +16,7 @@ let R,T,on=!matchMedia('(prefers-reduced-motion:reduce)').matches,last=0,run=0;
 try{const v=localStorage.getItem('nv_laut');if(v)on=v=='1'}catch{}
 const init=()=>{const p=g.createProgram();[[g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[g.FRAGMENT_SHADER,fs]].forEach(([t,s])=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);g.attachShader(p,o)});g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))return;g.useProgram(p);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);R=g.getUniformLocation(p,'R');T=g.getUniformLocation(p,'T')};
 const paint=ms=>{const w=innerWidth*.6|0,h=innerHeight*.6|0;if(c.width!=w||c.height!=h){c.width=w;c.height=h;g.viewport(0,0,w,h)}g.uniform2f(R,w,h);g.uniform1f(T,ms/1000);g.drawArrays(g.TRIANGLES,0,3)};
-const loop=ms=>{if(!on){run=0;return}if(ms-last>41){last=ms;paint(ms)}run=requestAnimationFrame(loop)};
+const loop=ms=>{if(!on){run=0;return}if(ms-last>41&&!document.getElementById('mp')){last=ms;paint(ms)}run=requestAnimationFrame(loop)};
 const start=()=>{paint(3000);if(on&&!run)run=requestAnimationFrame(loop)};
 init();start();addEventListener('resize',()=>paint(last||3000));
 c.addEventListener('webglcontextlost',e=>e.preventDefault());c.addEventListener('webglcontextrestored',()=>{init();start()});

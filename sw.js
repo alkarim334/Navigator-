@@ -1,7 +1,7 @@
 /* © 2026 Alkarim Aprillyanto. Seluruh hak dilindungi. Dilarang menyalin atau menjual ulang tanpa izin tertulis. */
 /* Service worker. Nama cache ikut version.js. Daftarkan file baru di A. */
 importScripts('version.js');
-const CACHE='nefli-v'+APP_VERSION,A=['version.js','update.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js','config.js','app.js','pro.js','sync.js','style.css','./','index.html','lihat.html','manual.js','peta.js','jalur.js','jalur-data.js','cuaca.js','tujuan.js','tujuan-data.js','lapis.js','lapis-data.js','berita.js','lapis2.js','kedalaman.js','kiriman.js','tour.js','area.js','batas-data.js','perairan.js','tw.css','tema.css','tema.js','kompas.js','v101.js','scan.js','v36.js','jaga.js','logbook.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+const CACHE='nefli-v'+APP_VERSION,A=['version.js','update.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js','config.js','app.js','pro.js','sync.js','style.css','./','index.html','lihat.html','manual.js','peta.js','jalur.js','jalur-data.js','cuaca.js','tujuan.js','tujuan-data.js','lapis.js','lapis-data.js','berita.js','lapis2.js','kedalaman.js','kiriman.js','tour.js','area.js','batas-data.js','perairan.js','tw.css','tema.css','tema.js','kompas.js','v101.js','scan.js','v36.js','alur.js','jaga.js','logbook.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);
  await c.addAll(A.filter(u=>!u.startsWith('http')).map(u=>new Request(u,{cache:'reload'})));

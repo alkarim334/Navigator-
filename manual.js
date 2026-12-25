@@ -10,6 +10,7 @@ const _mn=t=>'<div class="s" style="margin:8px 0;padding:8px 10px;border-left:3p
 
 /* ---- Yang baru (terbaru di atas) ---- */
 const MAN_NEW=[
+['L3.9.0',['Tombol ✏️ di bawah penggaris: buat alur sendiri (ketuk peta, geser titik). Tombol ⚪ LIVE di kotak peta: posisi, speed, haluan, sisa jarak & ETA live; layar harus tetap menyala. Jalur melengkung hanya di selat.','✏️ button below the ruler: draw your own route (tap, drag points). ⚪ LIVE in the map box: live position, speed, heading, distance and ETA; keep the screen on. Route curves only in straits.']],
 ['L3.8.1',['Scan AI sekarang juga membaca tanggal logbook. Selalu cocokkan dengan foto.','AI scan now also reads logbook dates. Always compare with the photo.']],
 ['L3.8',['Logbook ke ETA: di layar scan, isi tanggal+jam tiap baris lalu tekan Simpan ke catatan posisi. Speed rata-rata mengikuti alur laut dan dipakai di ETA.','Logbook to ETA: on the scan screen, give each line a date+time, then Save to position log. Average speed follows the sea route and is used for ETA.']],
 ['L3.7.1',['Alarm tidak lagi muncul hanya karena sinyal putus.','The alarm no longer appears just because the connection dropped.']],

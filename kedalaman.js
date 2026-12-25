@@ -141,9 +141,12 @@ return null}
 /* sederhanakan (Douglas-Peucker, 1 sel) */
 function kdSimp(p){if(p.length<3)return p;const[a,b]=[p[0],p[p.length-1]],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;let m=0,k=0;
 for(let i=1;i<p.length-1;i++){const e=Math.abs(dy*(p[i][0]-a[0])-dx*(p[i][1]-a[1]))/l;if(e>m){m=e;k=i}}return m>1?kdSimp(p.slice(0,k+1)).slice(0,-1).concat(kdSimp(p.slice(k))):[a,b]}
+/* L3.9: jalur hanya boleh mengikuti air di sekitar selat/terusan; di luar itu tetap lurus */
+function kdStrait(p){if(typeof STR=='undefined')return false;const lo=((p[0]/1000*360)%360+360)%360-180,la=Math.atan(Math.sinh((500-p[1])*Math.PI/500))*180/Math.PI,c=Math.cos(la*Math.PI/180);
+return STR.some(s=>{const R=Math.max(s.r||0,10)/60;return s.p.some((a,i)=>{const b=s.p[i+1]||a,ax=(a[1]-lo)*c,ay=a[0]-la,vx=(b[1]-a[1])*c,vy=b[0]-a[0],t=Math.max(0,Math.min(1,-(ax*vx+ay*vy)/(vx*vx+vy*vy||1)));return Math.hypot(ax+t*vx,ay+t*vy)<R})})}
 function kdRoute(pts){if(!kdS().on||pts.length<2)return pts;let out=pts;
 for(const a of KDA){if(!a.m)continue;const key=a.id+'|'+out.map(p=>p[0].toFixed(3)+','+p[1].toFixed(3)).join(';');if(KDRC.has(key)){out=KDRC.get(key);continue}
-const B=kdBox(a),G=kdGrid(a),gx=x=>(x-B.x)/B.w*G.W,gy=y=>(y-B.y)/B.h*G.H,inside=p=>p[0]>=B.x&&p[0]<=B.x+B.w&&p[1]>=B.y&&p[1]<=B.y+B.h;
+const B=kdBox(a),G=kdGrid(a),gx=x=>(x-B.x)/B.w*G.W,gy=y=>(y-B.y)/B.h*G.H,inside=p=>p[0]>=B.x&&p[0]<=B.x+B.w&&p[1]>=B.y&&p[1]<=B.y+B.h&&kdStrait(p);
 /* rapatkan garis: kira-kira satu titik per 4 sel di dalam area */
 const step=B.w/G.W*4,D=[out[0]];for(let i=1;i<out.length;i++){const p=out[i-1],q=out[i],n=Math.min(2000,Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/step)));for(let k=1;k<=n;k++)D.push([p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n])}
 /* peta jarak ke jalur asli (kasar) */

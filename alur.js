@@ -59,15 +59,19 @@ function body(){const E=L.E||(L.E=etaCalc()),sp=shPos();let h='';
   h+=row(sp.ok&&(L.on||E.fromShip)?T('Sisa jarak','Distance left'):T('Jarak rute','Route distance'),p8nf(d)+' nm')+(spd>0?row(T('Sisa waktu','Time left'),fmtH(hr))+row('ETA',fmtT(eta,E.z)):'')+row(T('Haluan','Heading'),pad(Math.round(c)%360,3)+'°')+row('Speed',L.on?L.sog.toFixed(1)+' kn':(spd||0).toFixed(1)+' kn '+T('(rencana)','(planned)'));
   if(E.pts.gagal)h+=`<div style="color:#ff9a9a">⚠️ ${T('Cek alur: unduh kedalaman di area ini','Check route: download depth here')}</div>`}
  return h+`<button ${B} onclick="alur.live()">${L.on?'🟢 LIVE':'⚪ LIVE'}</button>`}
-function table(){const E=L.E||etaCalc();if(!E.legs.length||RU.on)return'';const M=marks(E);
+function table(){const E=L.E||etaCalc();if(!E.legs.length||(P8FS&&RU.on))return'';const M=marks(E);
  let h=`<button ${B} onclick="alur.open()">Total ${p8nf(E.tot)} nm ${L.open?'▾':'▸'}${C.dirty?' •':''}</button>`;if(!L.open)return h;
  h+='<div style="max-height:max(22vh,100px);overflow:auto;touch-action:pan-y">';
  M.forEach((i,n)=>{const p=E.pts[i];if(n){const a=E.pts[M[n-1]];let d=0;for(let k=M[n-1];k<i;k++)d+=E.legs[k].d;h+=`<div style="padding-left:10px">↓ <b>${p8nf(d)} nm</b> · ${T('arah','course')} ${pad(Math.round(legInfo(a,p,'rhumb').c)%360,3)}°</div>`}
   h+=`<div><b style="color:#fbbf24">${esc(name(E,i))}</b> ${fmtLat(p.la)} ${fmtLon(p.lo)}${p.user?` <button ${B} onclick="alur.del(${+p.id.slice(1)})" aria-label="${T('Hapus','Delete')}">✕</button>`:''}</div>`});
  return h+`</div><div><b>Total ${p8nf(E.tot)} nm</b>${E.spd>0?` ≈ ${fmtH(E.tot/E.spd)} (${E.spd.toFixed(1)} kn)`:''}</div><button ${B} onclick="alur.save()">💾 Save</button> <button ${B} onclick="alur.clear()">${T('Hapus semua titik','Delete all points')}</button>`}
 const box='position:absolute;left:8px;z-index:4;background:#06101dd9;border:1px solid #2a4468;border-radius:7px;padding:3px 6px;font-size:11px;line-height:1.4;color:var(--t)';
-window.p8Panel=()=>{L.E=null;return `<div id="lvp" style="${box};top:8px;min-width:120px">${body()}</div><div id="tbl" style="${box};bottom:34px;max-width:250px">${table()}</div>`};
-function upd(){L.E=null;const e=$('#lvp'),t=$('#tbl');if(e)e.innerHTML=body();if(t){t.innerHTML=table();t.style.display=t.innerHTML?'':'none'}const a=$('#rub'),m=$('#mnb'),z=$('#znb');if(a&&m&&z&&m.offsetLeft!=a.offsetLeft)z.after(m)}
+window.p8Panel=()=>{L.E=null;return `<div id="lvp" style="${box};top:8px;min-width:120px">${body()}</div>`};
+function place(){const rl=$('#rl'),m=$('#lvp');if(!rl||!m)return null;let t=$('#tbl');if(!t){t=document.createElement('div');t.id='tbl'}
+ if(P8FS){const w=m.parentNode;if(t.parentNode!==w)w.appendChild(t);t.style.cssText=box+';bottom:54px;max-width:52%;max-height:60%;overflow:auto'}
+ else{if(t.previousElementSibling!==rl)rl.after(t);t.style.cssText='';t.className='mt-2'}
+ return t}
+function upd(){L.E=null;const e=$('#lvp');if(e)e.innerHTML=body();const t=place();if(t){const h=table();t.innerHTML=h&&!P8FS?'<div class="cd" style="padding:5px 7px;width:fit-content;max-width:100%;font-size:11px">'+h+'</div>':h;t.style.display=h?'':'none'}const a=$('#rub'),m=$('#mnb'),z=$('#znb');if(a&&m&&z&&m.offsetLeft!=a.offsetLeft)z.after(m)}
 const oOvl=ovl;window.ovl=()=>{oOvl();upd();mark()};
 function mark(){const g=$('#ov');if(!g||!L.on||!L.cur||!MV)return;g.querySelectorAll('path[fill="#5DCAA5"]').forEach(p=>p.parentNode.id!='lvm'&&p.parentNode.remove());
  let m=g.querySelector('#lvm');if(!m){g.insertAdjacentHTML('beforeend','<g id="lvm"><path d="M0-2L1.2 1.6L0 1L-1.2 1.6Z" fill="#5DCAA5" stroke="#06101d" stroke-width=".25"/></g>');m=g.lastChild}

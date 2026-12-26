@@ -10,6 +10,7 @@ const _mn=t=>'<div class="s" style="margin:8px 0;padding:8px 10px;border-left:3p
 
 /* ---- Yang baru (terbaru di atas) ---- */
 const MAN_NEW=[
+['L3.9.3',['Garis merah tetap lurus Asal ke Tujuan walau ada waypoint. Tabel waypoint pindah ke bawah peta saat peta kecil.','The red line stays straight from origin to destination. The waypoint table sits below the map unless full screen.']],
 ['L3.9.2',['Alur auto tidak lagi butuh unduhan untuk mengitari daratan: memakai pantai bawaan (perkiraan). Setelah diunduh, mengikuti peta unduhan yang lebih detail.','The auto route now avoids land without downloads using the built-in coastline (estimate). Downloaded areas give a more detailed fit.']],
 ['L3.9.1',['Alur auto mengikuti air di area terunduh. Tombol ✏️: tarik garis alur untuk menambah waypoint, geser titiknya, lalu Save (tersimpan di akun). Waypoint manual terpisah dihapus.','Auto route follows water in downloaded areas. ✏️ button: drag the route to add waypoints, then Save (stored in your account). Separate manual waypoints removed.']],
 ['L3.9.0',['Tombol ✏️ di bawah penggaris: buat alur sendiri (ketuk peta, geser titik). Tombol ⚪ LIVE di kotak peta: posisi, speed, haluan, sisa jarak & ETA live; layar harus tetap menyala. Jalur melengkung hanya di selat.','✏️ button below the ruler: draw your own route (tap, drag points). ⚪ LIVE in the map box: live position, speed, heading, distance and ETA; keep the screen on. Route curves only in straits.']],

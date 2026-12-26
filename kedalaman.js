@@ -141,22 +141,38 @@ return null}
 /* sederhanakan (Douglas-Peucker, 1 sel) */
 function kdSimp(p){if(p.length<3)return p;const[a,b]=[p[0],p[p.length-1]],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;let m=0,k=0;
 for(let i=1;i<p.length-1;i++){const e=Math.abs(dy*(p[i][0]-a[0])-dx*(p[i][1]-a[1]))/l;if(e>m){m=e;k=i}}return m>1?kdSimp(p.slice(0,k+1)).slice(0,-1).concat(kdSimp(p.slice(k))):[a,b]}
-/* L3.9: jalur hanya boleh mengikuti air di sekitar selat/terusan; di luar itu tetap lurus */
-function kdStrait(p){if(typeof STR=='undefined')return false;const lo=((p[0]/1000*360)%360+360)%360-180,la=Math.atan(Math.sinh((500-p[1])*Math.PI/500))*180/Math.PI,c=Math.cos(la*Math.PI/180);
-return STR.some(s=>{const R=Math.max(s.r||0,10)/60;return s.p.some((a,i)=>{const b=s.p[i+1]||a,ax=(a[1]-lo)*c,ay=a[0]-la,vx=(b[1]-a[1])*c,vy=b[0]-a[0],t=Math.max(0,Math.min(1,-(ax*vx+ay*vy)/(vx*vx+vy*vy||1)));return Math.hypot(ax+t*vx,ay+t*vy)<R})})}
-function kdRoute(pts){if(!kdS().on||pts.length<2)return pts;let out=pts;
-for(const a of KDA){if(!a.m)continue;const key=a.id+'|'+out.map(p=>p[0].toFixed(3)+','+p[1].toFixed(3)).join(';');if(KDRC.has(key)){out=KDRC.get(key);continue}
-const B=kdBox(a),G=kdGrid(a),gx=x=>(x-B.x)/B.w*G.W,gy=y=>(y-B.y)/B.h*G.H,inside=p=>p[0]>=B.x&&p[0]<=B.x+B.w&&p[1]>=B.y&&p[1]<=B.y+B.h&&kdStrait(p);
-/* rapatkan garis: kira-kira satu titik per 4 sel di dalam area */
-const step=B.w/G.W*4,D=[out[0]];for(let i=1;i<out.length;i++){const p=out[i-1],q=out[i],n=Math.min(2000,Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/step)));for(let k=1;k<=n;k++)D.push([p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n])}
-/* peta jarak ke jalur asli (kasar) */
-const near=D.filter(inside).map(p=>[gx(p[0]),gy(p[1])]),cell=16,H=new Map();near.forEach(p=>H.set((p[0]/cell|0)+','+(p[1]/cell|0),1));
-const off=n=>{const x=(n%G.W)/cell|0,y=(n/G.W|0)/cell|0;for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++)if(H.has((x+u)+','+(y+v)))return 0;return 1};
-const R=[];let i=0;while(i<D.length){if(!inside(D[i])){R.push(D[i++]);continue}let j=i;while(j+1<D.length&&inside(D[j+1]))j++;
-const s=kdNear(G,gx(D[i][0]),gy(D[i][1])),t=kdNear(G,gx(D[j][0]),gy(D[j][1])),path=s>=0&&t>=0&&kdAstar(G,s,t,off);
-if(path)for(const c of kdSimp(path))R.push([B.x+(c[0]+.5)/G.W*B.w,B.y+(c[1]+.5)/G.H*B.h]);else for(let k=i;k<=j;k++)R.push(D[k]);i=j+1}
-if(KDRC.size>60)KDRC.clear();KDRC.set(key,R);out=R}
+/* L3.9.1: gabungkan area unduhan yang bersentuhan, lalu cocokkan alur dengan airnya */
+/* kotak pantai detail: selat (kecuali terusan) + ruas mana pun yang memotong daratan; berlaku walau belum diunduh */
+const kdLa=y=>Math.atan(Math.sinh((500-y)*Math.PI/500))*180/Math.PI,kdLo=x=>((x/1000*360)%360+360)%360-180;
+function kdPantai(pts){if(!window.LXD){if(typeof lxLoad=='function')lxLoad();return[]}
+const out=[],kotak=(lo0,lo1,la0,la1,m)=>{const x=mx(lo0-m),X=mx(lo1+m),y=my(la1+m),Y=my(la0-m);out.push({x,y,X,Y,A:[],cell:Math.max(.003*1000/360,(X-x)/900)})};
+const terusan=typeof STR=='undefined'?[]:STR.filter(s=>s.id=='sue'||s.id=='pan').flatMap(s=>s.p);
+let lo=pts.map(p=>p[0]),x0=Math.min(...lo),x1=Math.max(...lo);
+if(typeof STR!='undefined')for(const s of STR){if(s.id=='sue'||s.id=='pan')continue;const la=s.p.map(p=>p[0]),l=s.p.map(p=>p[1]),a=Math.min(...l),b=Math.max(...l);
+ if(pts.some((p,i)=>i&&Math.min(p[0],pts[i-1][0])<=mx(b+1)&&Math.max(p[0],pts[i-1][0])>=mx(a-1)&&Math.min(p[1],pts[i-1][1])<=my(Math.min(...la)-1)&&Math.max(p[1],pts[i-1][1])>=my(Math.max(...la)+1)))kotak(a,b,Math.min(...la),Math.max(...la),.35)}
+for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i],n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/8)||1;
+ for(let k=0;k<n;k++){const a=[kdLo(p[0]+(q[0]-p[0])*k/n),kdLa(p[1]+(q[1]-p[1])*k/n)],b=[kdLo(p[0]+(q[0]-p[0])*(k+1)/n),kdLa(p[1]+(q[1]-p[1])*(k+1)/n)];
+  const l0=Math.min(a[0],b[0]),l1=Math.max(a[0],b[0]),t0=Math.min(a[1],b[1]),t1=Math.max(a[1],b[1]);if(l1-l0>20||terusan.some(c=>c[1]>l0-.5&&c[1]<l1+.5&&c[0]>t0-.5&&c[0]<t1+.5))continue;
+  const w=daratMask(l0-.02,l1+.02,t0-.02,t1+.02,Math.min(900,Math.ceil((l1-l0+.04)/.004)),Math.min(900,Math.ceil((t1-t0+.04)/.004))),m=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.004);
+  for(let j=1;j<m;j++)if(!w(a[0]+(b[0]-a[0])*j/m,a[1]+(b[1]-a[1])*j/m)){kotak(l0,l1,t0,t1,.5);break}}}
 return out}
+function kdFit(pts){if(pts.length<2)return pts;const C=[];let gagal=0;
+const gabung=c=>{for(let i=C.length-1;i>=0;i--){const o=C[i];if(c.x<=o.X&&o.x<=c.X&&c.y<=o.Y&&o.y<=c.Y){c={x:Math.min(c.x,o.x),y:Math.min(c.y,o.y),X:Math.max(c.X,o.X),Y:Math.max(c.Y,o.Y),A:c.A.concat(o.A),cell:Math.min(c.cell,o.cell)};C.splice(i,1);i=C.length}}C.push(c)};
+if(kdS().on)for(const a of KDA){if(!a.m)continue;const B=kdBox(a);gabung({x:B.x,y:B.y,X:B.x+B.w,Y:B.y+B.h,A:[[a,B]],cell:B.w/a.W})}
+kdPantai(pts).forEach(gabung);
+let out=pts;for(const c of C){const cell=Math.max(c.cell,(c.X-c.x)/1200,(c.Y-c.y)/1200),inside=p=>p[0]>=c.x&&p[0]<=c.X&&p[1]>=c.y&&p[1]<=c.Y;
+const D=[out[0]];for(let i=1;i<out.length;i++){const p=out[i-1],q=out[i],n=Math.min(4000,Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/(cell*4))));for(let k=1;k<=n;k++)D.push([p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n])}
+if(!D.some(inside))continue;
+const darat=window.LXD&&daratMask(kdLo(c.x),kdLo(c.x)+(c.X-c.x)*.36,kdLa(c.Y),kdLa(c.y),Math.min(1500,Math.ceil((c.X-c.x)/cell*1.5)),Math.min(1500,Math.ceil((c.Y-c.y)/cell*1.5)));
+const water=(x,y)=>{for(const[a,B]of c.A){const u=Math.floor((x-B.x)/B.w*a.W),v=Math.floor((y-B.y)/B.h*a.H);if(u>=0&&v>=0&&u<a.W&&v<a.H)return kdBit(a,v*a.W+u)}
+return darat?darat(kdLo(x),kdLa(y)):!jLand(kdLa(y),kdLo(x))};
+const R=[];let i=0,hit=0;while(i<D.length){if(!inside(D[i])){R.push(D[i++]);continue}let j=i;while(j+1<D.length&&inside(D[j+1]))j++;
+const part=D.slice(i,j+1),f=part.length>1&&fitAir({x:c.x,y:c.y,w:c.X-c.x,h:c.Y-c.y},cell,water,part);
+if(f===false)gagal=1;if(f){hit=1;if(!i)R.push(D[0]);R.push(...f);if(j==D.length-1)R.push(D[j])}else R.push(...part);i=j+1}
+if(hit)out=R}
+if(out!==pts){const u=[out[0]];for(let i=1;i<out.length-1;i++){const p=u[u.length-1],q=out[i],r=out[i+1],vx=r[0]-p[0],vy=r[1]-p[1];if(Math.abs(vx*(q[1]-p[1])-vy*(q[0]-p[0]))>1e-4*Math.hypot(vx,vy)||Math.hypot(vx,vy)>8)u.push(q)}u.push(out[out.length-1]);out=u}
+if(gagal){out=out.slice();out.gagal=1}return out}
+function kdRoute(p){return p}
 /* ===== simpan / muat file peta (offline) ===== */
 const kdB64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
 const kdU8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));

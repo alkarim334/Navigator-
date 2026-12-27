@@ -76,7 +76,9 @@ function body(){const E=L.E||(L.E=etaCalc()),sp=shPos();let h='';
   h+=row(sp.ok&&(L.on||E.fromShip)?T('Sisa jarak','Distance left'):T('Jarak rute','Route distance'),p8nf(d)+' nm')+(spd>0?row(T('Sisa waktu','Time left'),fmtH(hr))+row('ETA',fmtT(eta,E.z)):'')+row(T('Haluan','Heading'),pad(Math.round(c)%360,3)+'°')+row('Speed',L.on?L.sog.toFixed(1)+' kn':(spd||0).toFixed(1)+' kn '+T('(rencana)','(planned)'));
   if(E.pts.gagal)h+=`<div style="color:#ff9a9a">⚠️ ${T('Cek alur: unduh kedalaman di area ini','Check route: download depth here')}</div>`}
  return h+`<button ${B} onclick="alur.live()">${L.on?'🟢 LIVE':'⚪ LIVE'}</button> <button ${B} onclick="alur.hist()">🟡 ${T('Jejak','Track')}</button>`+(L.on?`<div style="opacity:.75">Live ${jam(Date.now())}</div>`:'')}
-function table(){if(L.hist)return riwayat();const E=L.E||etaCalc();if(!E.legs.length||(P8FS&&RU.on))return'';const M=marks(E);
+/* riwayat jejak tampil DI ATAS tabel waypoint, tidak menggantikannya */
+function table(){const h=tabelWp();return L.hist?riwayat()+(h?'<hr style="margin:6px 0;opacity:.3">'+h:''):h}
+function tabelWp(){const E=L.E||etaCalc();if(!E.legs.length||(P8FS&&RU.on))return'';const M=marks(E);
  let h=`<button ${B} onclick="alur.open()">Total ${p8nf(E.tot)} nm ${L.open?'▾':'▸'}${C.dirty?' •':''}</button>`;if(!L.open)return h;
  h+='<div style="max-height:max(22vh,100px);overflow:auto;touch-action:pan-y">';
  M.forEach((i,n)=>{const p=E.pts[i];if(n){const a=E.pts[M[n-1]];let d=0;for(let k=M[n-1];k<i;k++)d+=E.legs[k].d;h+=`<div style="padding-left:10px">↓ <b>${p8nf(d)} nm</b> · ${T('arah','course')} ${pad(Math.round(legInfo(a,p,'rhumb').c)%360,3)}°</div>`}

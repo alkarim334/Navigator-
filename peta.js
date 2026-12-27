@@ -109,7 +109,7 @@ let mp=70,u=null;
 for(let t=0;t<5;t++){const st=Math.max(1,Math.ceil(full.length/mp)),pp=full.filter((_,i)=>i%st==0||i==full.length-1);let pa=0,po=0;const f=[];pp.forEach(v=>{const a=Math.round(v[0]*10),b=Math.round(v[1]*10);f.push(a-pa,b-po);pa=a;po=b});if(f.length)o.p=f;
 if(wxs.length){let pa=0,po=0;const W=(t>=3?wxs.filter(x=>x[2]>=1):wxs).map(x=>{const r=[x[0]-pa,x[1]-po,x[2],x[3],x[4],x[5]];pa=x[0];po=x[1];return r});o.w=W.flat()}
 const j=JSON.stringify(o);let b;if(window.CompressionStream){const cs=new Blob([j]).stream().pipeThrough(new CompressionStream('deflate-raw'));b='z'+p8b64(new Uint8Array(await new Response(cs).arrayBuffer()))}else b='j'+p8b64(new TextEncoder().encode(j));
-u=new URL('lihat.html',location.href).href+'#'+b;if(u.length<=1100)break;mp=Math.max(20,Math.floor(mp*.7))}
+const W=window.NV_CFG?.web;if(!W&&location.hostname=='localhost')return null;u=new URL('lihat.html',W||location.href).href+'#'+b;if(u.length<=1100)break;mp=Math.max(20,Math.floor(mp*.7))}
 return u}
 async function p8Share(ch,X){if(!ch)return p8ShareAsk();const E=etaCalc(),sp=shPos(),en=p8en(),has=!!(E.legs.length&&E.spd>0);if(!has&&!sp.ok)return toast(en?'Add the ship position or a destination first':'Isi posisi kapal atau tujuan dulu');
 let L=has?p8ShareText(E).split('\n'):['⚓ '+(S.akt||'')+(en?' — position':' — posisi')];const dis=has?L.pop():null;

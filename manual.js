@@ -10,6 +10,7 @@ const _mn=t=>'<div class="s" style="margin:8px 0;padding:8px 10px;border-left:3p
 
 /* ---- Yang baru (terbaru di atas) ---- */
 const MAN_NEW=[
+['L3.10.0',['Tombol 📍 Bagikan lokasi kapal tanpa rute. Tombol 📌 pasang pin di peta: menempel ke posisi saya, tahan untuk edit nama dan koordinat.','📍 Share ship position without a route. 📌 drops map pins: snaps to your position, hold to edit name and coordinates.']],
 ['L3.9.5',['Mode LIVE: jejak kuning di belakang kapal dan garis merah arah haluan. Tombol 🟡 Jejak membuka riwayat per jam, bisa dihapus.','LIVE mode: yellow track behind the ship and red heading line. The 🟡 Track button opens the timed history, which can be deleted.']],
 ['L3.9.4',['Menambah waypoint lebih ringan, dan peta tidak macet saat mencubit ketika mode ✏️ aktif.','Adding waypoints is lighter, and pinching in ✏️ mode no longer freezes the map.']],
 ['L3.9.3',['Garis merah tetap lurus Asal ke Tujuan walau ada waypoint. Tabel waypoint pindah ke bawah peta saat peta kecil.','The red line stays straight from origin to destination. The waypoint table sits below the map unless full screen.']],

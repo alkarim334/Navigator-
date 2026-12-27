@@ -8,10 +8,11 @@ function astar(W,H,d,s,t){const g=new Float32Array(W*H).fill(1e9),from=new Int32
    const c=g[u]+(v&&w?1.414:1)*(1+(8-d[n])*.6);if(c<g[n]){g[n]=c;from[n]=u;push(c+Math.hypot(X-t%W,Y-(t/W|0)),n)}}}
  return null}
 /* box{x,y,w,h}, cell=ukuran sel, water(x,y), base=titik garis asal di dalam kotak */
-G.fitAir=function(box,cell,water,base){
- const W=Math.max(8,Math.ceil(box.w/cell)),H=Math.max(8,Math.ceil(box.h/cell)),d=new Uint8Array(W*H),q=[];
+G.fitAir=function(box,cell,water,base,simpan={}){
+ const W=Math.max(8,Math.ceil(box.w/cell)),H=Math.max(8,Math.ceil(box.h/cell)),d=simpan.d||new Uint8Array(W*H),q=[];
+ if(!simpan.d){
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(water(box.x+(x+.5)*cell,box.y+(y+.5)*cell))d[i]=8;else q.push(i)}
- for(let h=0;h<q.length;h++){const i=q[h],x=i%W,v=d[i]+1;if(v>=8)continue;for(const n of[x?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(n>=0&&n<d.length&&d[n]>v){d[n]=v;q.push(n)}}
+ for(let h=0;h<q.length;h++){const i=q[h],x=i%W,v=d[i]+1;if(v>=8)continue;for(const n of[x?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(n>=0&&n<d.length&&d[n]>v){d[n]=v;q.push(n)}}simpan.d=d}
  const at=(x,y)=>x<0||y<0||x>=W||y>=H?0:d[(y|0)*W+(x|0)],g=p=>[(p[0]-box.x)/cell,(p[1]-box.y)/cell];
  const open=base.every((p,i)=>{if(!i)return true;const a=g(base[i-1]),b=g(p),n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*2)||1;for(let k=0;k<=n;k++)if(at(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n)<6)return false;return true});
  if(open)return null;

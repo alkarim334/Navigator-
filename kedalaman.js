@@ -142,6 +142,7 @@ return null}
 function kdSimp(p){if(p.length<3)return p;const[a,b]=[p[0],p[p.length-1]],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;let m=0,k=0;
 for(let i=1;i<p.length-1;i++){const e=Math.abs(dy*(p[i][0]-a[0])-dx*(p[i][1]-a[1]))/l;if(e>m){m=e;k=i}}return m>1?kdSimp(p.slice(0,k+1)).slice(0,-1).concat(kdSimp(p.slice(k))):[a,b]}
 /* L3.9.1: gabungkan area unduhan yang bersentuhan, lalu cocokkan alur dengan airnya */
+const KDG=new Map();
 /* kotak pantai detail: selat (kecuali terusan) + ruas mana pun yang memotong daratan; berlaku walau belum diunduh */
 const kdLa=y=>Math.atan(Math.sinh((500-y)*Math.PI/500))*180/Math.PI,kdLo=x=>((x/1000*360)%360+360)%360-180;
 function kdPantai(pts){if(!window.LXD){if(typeof lxLoad=='function')lxLoad();return[]}
@@ -163,11 +164,12 @@ kdPantai(pts).forEach(gabung);
 let out=pts;for(const c of C){const cell=Math.max(c.cell,(c.X-c.x)/1200,(c.Y-c.y)/1200),inside=p=>p[0]>=c.x&&p[0]<=c.X&&p[1]>=c.y&&p[1]<=c.Y;
 const D=[out[0]];for(let i=1;i<out.length;i++){const p=out[i-1],q=out[i],n=Math.min(4000,Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/(cell*4))));for(let k=1;k<=n;k++)D.push([p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n])}
 if(!D.some(inside))continue;
-const darat=window.LXD&&daratMask(kdLo(c.x),kdLo(c.x)+(c.X-c.x)*.36,kdLa(c.Y),kdLa(c.y),Math.min(1500,Math.ceil((c.X-c.x)/cell*1.5)),Math.min(1500,Math.ceil((c.Y-c.y)/cell*1.5)));
+const gk=[c.x,c.y,c.X,c.Y,cell].map(v=>v.toFixed(4))+c.A.map(z=>z[0].id+z[0].m.length)+!!window.LXD;let simpan=KDG.get(gk);if(!simpan){if(KDG.size>5)KDG.delete(KDG.keys().next().value);KDG.set(gk,simpan={})}
+const darat=!simpan.d&&window.LXD&&daratMask(kdLo(c.x),kdLo(c.x)+(c.X-c.x)*.36,kdLa(c.Y),kdLa(c.y),Math.min(1500,Math.ceil((c.X-c.x)/cell*1.5)),Math.min(1500,Math.ceil((c.Y-c.y)/cell*1.5)));
 const water=(x,y)=>{for(const[a,B]of c.A){const u=Math.floor((x-B.x)/B.w*a.W),v=Math.floor((y-B.y)/B.h*a.H);if(u>=0&&v>=0&&u<a.W&&v<a.H)return kdBit(a,v*a.W+u)}
 return darat?darat(kdLo(x),kdLa(y)):!jLand(kdLa(y),kdLo(x))};
 const R=[];let i=0,hit=0;while(i<D.length){if(!inside(D[i])){R.push(D[i++]);continue}let j=i;while(j+1<D.length&&inside(D[j+1]))j++;
-const part=D.slice(i,j+1),f=part.length>1&&fitAir({x:c.x,y:c.y,w:c.X-c.x,h:c.Y-c.y},cell,water,part);
+const part=D.slice(i,j+1),f=part.length>1&&fitAir({x:c.x,y:c.y,w:c.X-c.x,h:c.Y-c.y},cell,water,part,simpan);
 if(f===false)gagal=1;if(f){hit=1;if(!i)R.push(D[0]);R.push(...f);if(j==D.length-1)R.push(D[j])}else R.push(...part);i=j+1}
 if(hit)out=R}
 if(out!==pts){const u=[out[0]];for(let i=1;i<out.length-1;i++){const p=u[u.length-1],q=out[i],r=out[i+1],vx=r[0]-p[0],vy=r[1]-p[1];if(Math.abs(vx*(q[1]-p[1])-vy*(q[0]-p[0]))>1e-4*Math.hypot(vx,vy)||Math.hypot(vx,vy)>8)u.push(q)}u.push(out[out.length-1]);out=u}

@@ -10,6 +10,8 @@ const _mn=t=>'<div class="s" style="margin:8px 0;padding:8px 10px;border-left:3p
 
 /* ---- Yang baru (terbaru di atas) ---- */
 const MAN_NEW=[
+['L3.9.5',['Mode LIVE: jejak kuning di belakang kapal dan garis merah arah haluan. Tombol 🟡 Jejak membuka riwayat per jam, bisa dihapus.','LIVE mode: yellow track behind the ship and red heading line. The 🟡 Track button opens the timed history, which can be deleted.']],
+['L3.9.4',['Menambah waypoint lebih ringan, dan peta tidak macet saat mencubit ketika mode ✏️ aktif.','Adding waypoints is lighter, and pinching in ✏️ mode no longer freezes the map.']],
 ['L3.9.3',['Garis merah tetap lurus Asal ke Tujuan walau ada waypoint. Tabel waypoint pindah ke bawah peta saat peta kecil.','The red line stays straight from origin to destination. The waypoint table sits below the map unless full screen.']],
 ['L3.9.2',['Alur auto tidak lagi butuh unduhan untuk mengitari daratan: memakai pantai bawaan (perkiraan). Setelah diunduh, mengikuti peta unduhan yang lebih detail.','The auto route now avoids land without downloads using the built-in coastline (estimate). Downloaded areas give a more detailed fit.']],
 ['L3.9.1',['Alur auto mengikuti air di area terunduh. Tombol ✏️: tarik garis alur untuk menambah waypoint, geser titiknya, lalu Save (tersimpan di akun). Waypoint manual terpisah dihapus.','Auto route follows water in downloaded areas. ✏️ button: drag the route to add waypoints, then Save (stored in your account). Separate manual waypoints removed.']],

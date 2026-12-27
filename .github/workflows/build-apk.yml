@@ -25,9 +25,11 @@ jobs:
           npm init -y
           npm install @capacitor/core@6 @capacitor/android@6
           npm install -D @capacitor/cli@6
+          npm install @capacitor/filesystem@6 @capacitor-community/keep-awake@5 @capacitor-community/background-geolocation@1
           mkdir -p www
           rsync -av --exclude='.git' --exclude='.github' --exclude='www' --exclude='node_modules' --exclude='android' --exclude='package.json' --exclude='package-lock.json' ./ www/
           npx cap init "Seaman Navigator" com.alkarim334.navigator --web-dir=www
+          node -e 'const f="capacitor.config.json",c=require("./"+f);c.android={useLegacyBridge:true};require("fs").writeFileSync(f,JSON.stringify(c))'
           npx cap add android
           npx cap sync android
 
@@ -41,6 +43,16 @@ jobs:
           MANIFEST=android/app/src/main/AndroidManifest.xml
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' $MANIFEST
           cat $MANIFEST
+
+      - name: Kunci tetap dan nomor versi
+        env:
+          KS: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          test -n "$KS" || { echo "Secret DEBUG_KEYSTORE_B64 belum diisi"; exit 1; }
+          mkdir -p ~/.android && echo "$KS" | base64 -d > ~/.android/debug.keystore
+          V=$(grep -oE "[0-9]+\.[0-9]+\.[0-9]+" version.js | head -1)
+          sed -i "s/versionName \"1.0\"/versionName \"$V\"/; s/versionCode 1$/versionCode $((100 + GITHUB_RUN_NUMBER))/" android/app/build.gradle
+          grep -E "version(Name|Code)" android/app/build.gradle
 
       - name: Build APK
         run: |

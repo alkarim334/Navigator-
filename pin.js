@@ -2,8 +2,8 @@
 /* L3.10.0: pin 📌 di peta (magnet ke posisi saya, tahan = edit) + bagikan lokasi tanpa rute. */
 (()=>{
 const T=(i,e)=>LG=='en'?e:i,KEY='nv_pin';
-let P=[],mode=0,G=null,dg=null;try{P=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
-const simpan=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+let P=[],mode=0,G=null,dg=null;try{P=JSON.parse(localStorage.getItem(KEY)||'null')||S.set.pin||[]}catch(e){}
+const simpan=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));S.set.pin=P;persist()}catch(e){}};
 const gps=()=>new Promise(ok=>{if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(p=>{G={la:p.coords.latitude,lo:p.coords.longitude,t:Date.now()};ok(G)},()=>ok(null),{enableHighAccuracy:true,timeout:8000,maximumAge:30000})});
 const saya=()=>{if(G&&Date.now()-G.t<3e5)return G;const s=shPos();return s.ok?{la:s.lat,lo:s.lon}:null};
 /* magnet: dalam 40 px dari posisi saya, pin menempel */
@@ -34,7 +34,7 @@ const tombol=()=>{const b=$('#pnb');if(b)b.className='bt sm '+(mode?'':'d')};
 window.p8Btns=()=>oB()+`<button id="pnb" class="bt sm ${mode?'':'d'}" onclick="pinMode()" aria-label="Pin">📌</button>`;
 window.pinMode=()=>{mode=mode?0:1;tombol();if(mode){if(RU.on)p8RuOn();toast(T('Ketuk peta untuk pasang pin','Tap the map to drop a pin'));gps().then(()=>ovl())}ovl()};
 /* deretan tombol peta tidak boleh keluar dari peta: tambah kolom bila peta pendek */
-const rapikan=()=>{const b=$('#mbt'),m=$('#mp');if(!b||!m||!m.clientHeight)return;for(let n=1;n<5;n++){b.style.gridTemplateColumns='repeat('+n+',auto)';if(b.offsetHeight<=m.clientHeight-12)break}};
+const rapikan=()=>{const b=$('#mbt'),m=$('#mp');if(!b||!m||!m.clientHeight)return;const set=n=>{const v='repeat('+n+',auto)';if(b.style.gridTemplateColumns!=v)b.style.gridTemplateColumns=v};if(P8FS){set(2);return}let n=2;for(;n<5;n++){set(n);if(b.offsetHeight<=m.clientHeight-12)break}b.dataset.n=b.style.gridTemplateColumns};
 window.ovl=()=>{oO();gambar();requestAnimationFrame(rapikan)};
 window.bagiLokasi=async()=>{
  /* pakai Posisi Kapal yang tersimpan (kartu di halaman), bukan ambil GPS baru */

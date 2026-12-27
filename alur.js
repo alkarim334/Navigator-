@@ -4,8 +4,8 @@ const T=(i,e)=>LG=='en'?e:i,ED=()=>!!S.set.edit;
 const L={on:0,id:null,cur:null,from:null,to:null,t0:0,dur:1000,sog:0,cog:0,start:null,frz:0,E:null,wake:null,open:0};
 let C={key:'',W:[],asal:null,saved:0,dirty:0};
 /* jejak LIVE (kuning): per sesi, disimpan di HP */
-let J=[],jv=0,jc={k:'',d:''};try{J=JSON.parse(localStorage.getItem('nv_jejak')||'[]')}catch(e){}
-const jSave=()=>{jv++;try{localStorage.setItem('nv_jejak',JSON.stringify(J))}catch(e){}};
+let J=[],jv=0,jc={k:'',d:''};try{J=JSON.parse(localStorage.getItem('nv_jejak')||'null')||S.set.jejak||[]}catch(e){}
+let jT=0;const jSave=()=>{jv++;if(Date.now()-jT>6e4){jT=Date.now();S.set.jejak=J;persist()}try{localStorage.setItem('nv_jejak',JSON.stringify(J))}catch(e){}};
 function jAdd(n){const t=Date.now();let s=J[J.length-1],q=s&&s.p[s.p.length-1];
  if(L.baru||!q||t-q[2]>18e5){J.push(s={p:[]});q=null;L.baru=0}
  if(q&&gcDist({la:q[0],lo:q[1]},n)<.03)return;s.p.push([+n.la.toFixed(5),+n.lo.toFixed(5),t]);
@@ -55,8 +55,8 @@ function redraw(full){if(MV)ovl();upd();if(full){clearTimeout(tunda);tunda=setTi
 const changed=()=>{C.dirty=1;redraw(1)};
 window.alur={edit(){S.set.edit=ED()?0:1;L.open=S.set.edit;if(ED()&&RU.on)p8RuOn();persist();const b=$('#mnb');if(b)b.className='bt sm '+(ED()?'':'d');redraw()},
  open(){L.open=!L.open;upd()},del(i){C.W.splice(i,1);changed()},clear(){C.W=[];changed()},save,hist(){L.hist=!L.hist;upd();mark()},
- jdel(i){if(!confirm(T('Hapus jejak ini?','Delete this track?')))return;if(i==J.length-1)L.baru=1;J.splice(i,1);jSave();upd();mark()},
- jclear(){if(!confirm(T('Hapus semua jejak?','Delete all tracks?')))return;J=[];L.baru=1;jSave();upd();mark()},live(){L.on?stop():start()}};
+ jdel(i){if(!confirm(T('Hapus jejak ini?','Delete this track?')))return;if(i==J.length-1)L.baru=1;J.splice(i,1);jT=0;jSave();upd();mark()},
+ jclear(){if(!confirm(T('Hapus semua jejak?','Delete all tracks?')))return;J=[];L.baru=1;jT=0;jSave();upd();mark()},live(){L.on?stop():start()}};
 /* geser waypoint, atau tarik garis alur untuk membuat waypoint baru */
 let dg=null,tunda=0;const oD=p8Down,oM=p8Move,oU=p8Up,px=(e,p)=>{const q=p8Scr(p);return[q[0]-e.clientX,q[1]-e.clientY]},batal=()=>{dg=null;$('#dgc')?.remove()};
 window.p8Down=e=>{if(dg){batal();return oD(e)}/* jari kedua = zoom, edit dibatalkan */

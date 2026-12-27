@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Seaman Navigator</title>
+<body style="font:16px system-ui;background:#06101d;color:#eef6ff;padding:24px;max-width:420px;margin:auto">
+<h2>⚓ Password baru / New password</h2><input id="p" type="password" placeholder="min. 6" style="width:100%;padding:12px;box-sizing:border-box"><button id="b" style="width:100%;padding:12px;margin-top:10px;background:#ffb454;border:0;border-radius:12px">Simpan / Save</button><p id="m"></p>
+<script src="config.js"></script><script>
+const t=new URLSearchParams(location.hash.slice(1)).get('access_token'),C=window.NV_CFG;history.replaceState(null,'',location.pathname);
+if(!t)m.textContent='Link tidak berlaku. Minta lagi lewat "Lupa password?". / Invalid link, request a new one.';
+b.onclick=async()=>{if(!t||p.value.length<6)return m.textContent='Min. 6';const r=await fetch(C.url+'/auth/v1/user',{method:'PUT',headers:{apikey:C.key,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({password:p.value})}).catch(()=>0);m.textContent=r&&r.ok?'Berhasil. Silakan login di aplikasi. / Done, log in in the app.':'Gagal, minta link baru. / Failed, request a new link.'};
+</script>

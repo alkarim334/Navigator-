@@ -15,7 +15,7 @@ function riwayat(){let h=`<b style="color:#fbbf24">${T('Riwayat jejak','Track hi
  for(let i=J.length-1;i>=0;i--){const p=J[i].p;let d=0;for(let k=1;k<p.length;k++)d+=gcDist({la:p[k-1][0],lo:p[k-1][1]},{la:p[k][0],lo:p[k][1]});
   h+=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:3px"><span>${jam(p[0][2])} – ${jam(p[p.length-1][2])} · <b>${d.toFixed(1)} nm</b></span><button ${B} onclick="alur.jdel(${i})" aria-label="${T('Hapus','Delete')}">🗑️</button></div>`}
  return h+(J.length?`</div><button ${B} onclick="alur.jclear()">${T('Hapus semua jejak','Delete all tracks')}</button>`:T('Belum ada jejak.','No track yet.')+'</div>')}
-const oSh=shPos;window.shPos=()=>{const a=L.frz&&(C.asal||L.start);if(a)return{...oSh(),ok:true,lat:a.la,lon:a.lo};return L.on&&L.cur?{...oSh(),ok:true,lat:L.cur.la,lon:L.cur.lo}:oSh()};
+const oSh=shPos;window.shPos=()=>{if(L.frz)return{...oSh(),ok:true,lat:L.frz.la,lon:L.frz.lo};return L.on&&L.cur?{...oSh(),ok:true,lat:L.cur.la,lon:L.cur.lo}:oSh()};
 /* alur mengikuti air: dipakai untuk gambar, jarak, ETA, selat, cuaca, negara */
 const FC=new Map(),RC=new Map(),oSea=seaExpand;window.seaExpand=pts=>{const o=oSea(pts);if(S.set.rsea==='0'||typeof kdFit!='function'||o.length<2)return o;
  const k=!!window.LXD+KDA.map(a=>a.id+(a.m?a.m.length:0)).join()+kdS().on+o.map(p=>p.la.toFixed(3)+','+p.lo.toFixed(3)).join(';');if(FC.has(k))return FC.get(k);
@@ -27,8 +27,16 @@ const FC=new Map(),RC=new Map(),oSea=seaExpand;window.seaExpand=pts=>{const o=oS
 const oEta=etaCalc;window.etaCalc=()=>{const wp=S.wp,base=wp.filter(w=>!w.dn),R=rt();
  const key=(R.ro||'kapal')+'>'+base.map(w=>w.la.toFixed(2)+','+w.lo.toFixed(2)).join(';');
  if(key!=C.key){C={key,W:[],asal:null,saved:0,dirty:0};L.start=null;if(base.length)load(C)}
- const m=[];let n=0;base.forEach((d,s)=>{C.W.filter(w=>w.s==s).forEach(w=>m.push({id:'E'+n,n:'Waypoint '+(++n),la:w.la,lo:w.lo,st:0,user:1}));m.push(d)});
- L.frz=1;try{S.wp=m;return oEta()}finally{S.wp=wp;L.frz=0}};
+ let m=[];let n=0;base.forEach((d,s)=>{C.W.filter(w=>w.s==s).forEach(w=>m.push({id:'E'+C.W.indexOf(w),n:'Waypoint '+(++n),la:w.la,lo:w.lo,st:0,user:1}));m.push(d)});
+ /* rute dari posisi kapal: waypoint yang sudah dilewati tidak diikutkan lagi */
+ const sp=shPos();if(!R.ro&&C.W.length&&sp.ok){C.ref=C.asal||C.ref||{la:sp.lat,lo:sp.lon};/* bandingkan dengan jalur laut lengkap (mengikuti belokan), bukan garis lurus antar titik */
+  const kk=JSON.stringify([C.ref,m.map(w=>[w.la,w.lo])]);if(C.fk!=kk){L.frz=C.ref;try{S.wp=m;C.full=oEta()}finally{S.wp=wp;L.frz=0}C.fk=kk}
+  /* waypoint dianggap lewat hanya bila kapal sampai di sana (< 2 nm) atau jelas sudah di ruas sesudahnya */
+  const F=C.full,P=F.pts,pos={la:sp.lat,lo:sp.lon},off=(i,j)=>remain({pts:P.slice(i,j+1),legs:F.legs.slice(i,j)},pos).off;
+  C.done=C.done||[];let dari=0;for(const w of m.filter(w=>w.user)){const i=P.findIndex(p=>p.id===w.id),id=w.la+','+w.lo;if(i<1)break;
+   if(!C.done.includes(id)){let j=i+1;while(j<P.length-1&&P[j].auto)j++;const B=off(i,j);if(!(gcDist(pos,w)<2||(B<=10&&B<off(dari,i)-2)))break;C.done.push(id)}dari=i}
+  m=m.filter(w=>!w.user||!C.done.includes(w.la+','+w.lo))}
+ try{S.wp=m;return oEta()}finally{S.wp=wp}};
 /* simpan / muat: Supabase, dengan salinan di HP per akun untuk saat offline */
 async function who(){const c=window.NVERR?.sb();if(!c)return{};const{data}=await c.auth.getSession();return{c,u:data.session?.user.id}}
 async function load(x){try{const{c,u}=await who();if(!u)return;const lk='nvr_'+u+'_'+x.key;
@@ -38,7 +46,7 @@ async function load(x){try{const{c,u}=await who();if(!u)return;const lk='nvr_'+u
    if(sp.ok&&remain({pts:p,legs:p.slice(1).map((b,i)=>({a:p[i],d:gcDist(p[i],b)}))},{la:sp.lat,lo:sp.lon}).off>50)return;x.asal=v.asal}
   x.W=v.W;x.saved=1;if(!error)localStorage.setItem(lk,JSON.stringify(v));redraw(1)}catch(e){console.warn('muat',e.message)}}
 async function save(){const x=C,E=etaCalc();if(!E.legs.length)return;try{const{c,u}=await who();if(!u)throw new Error(T('belum login','not signed in'));
-  const v={W:x.W,asal:x.key.startsWith('kapal')?{la:E.pts[0].la,lo:E.pts[0].lo}:null,daftar:marks(E).map(i=>({n:name(E,i),la:E.pts[i].la,lo:E.pts[i].lo}))};
+  const v={W:x.W,asal:x.key.startsWith('kapal')?C.ref||{la:E.pts[0].la,lo:E.pts[0].lo}:null,daftar:marks(E).map(i=>({n:name(E,i),la:E.pts[i].la,lo:E.pts[i].lo}))};
   const{error}=await c.from('rute_simpan').upsert({user_id:u,kunci:x.key,data:v,diubah:new Date().toISOString()},{onConflict:'user_id,kunci'});if(error)throw error;
   x.asal=v.asal;x.saved=1;x.dirty=0;localStorage.setItem('nvr_'+u+'_'+x.key,JSON.stringify(v));toast(T('Alur tersimpan ✓','Route saved ✓'));upd()}
  catch(e){toast(T('BELUM tersimpan: ','NOT saved: ')+e.message)}}
@@ -55,7 +63,7 @@ window.p8Down=e=>{if(dg){batal();return oD(e)}/* jari kedua = zoom, edit dibatal
  if(!ED()||RU.on||(typeof ZN!='undefined'&&ZN.mode))return oD(e);const E=etaCalc(),M=marks(E);
  let k=-1,s=null;M.slice(1,-1).forEach(i=>{if(E.pts[i].user&&Math.hypot(...px(e,E.pts[i]))<24)k=+E.pts[i].id.slice(1)});
  if(k<0){let best=18,at=-1;for(let i=0;i<E.pts.length-1;i++){const a=px(e,E.pts[i]),b=px(e,E.pts[i+1]),vx=b[0]-a[0],vy=b[1]-a[1],t=Math.max(0,Math.min(1,-(a[0]*vx+a[1]*vy)/(vx*vx+vy*vy||1))),h=Math.hypot(a[0]+t*vx,a[1]+t*vy);if(h<best){best=h;at=i}}
-  if(at<0)return oD(e);const before=M.filter(i=>i>0&&i<=at);k=before.filter(i=>E.pts[i].user).length;s=before.length-k+(E.og||E.fromShip?0:1)}
+  if(at<0)return oD(e);const before=M.filter(i=>i>0&&i<=at),u=before.filter(i=>E.pts[i].user),next=M.find(i=>i>at&&E.pts[i].user);k=u.length?+E.pts[u.at(-1)].id.slice(1)+1:next!=null?+E.pts[next].id.slice(1):C.W.length;s=before.length-u.length+(E.og||E.fromShip?0:1)}
  dg={k,s,id:e.pointerId,x:e.clientX,y:e.clientY,geser:0};try{$('#mp').setPointerCapture(e.pointerId)}catch(x){}return true};
 window.p8Move=e=>{if(!dg||e.pointerId!=dg.id)return oM(e);if(Math.hypot(e.clientX-dg.x,e.clientY-dg.y)>8)dg.geser=1;if(dg.geser){const p=p8Ll(e.clientX,e.clientY),g=$('#ov');let c=g.querySelector('#dgc');if(!c){g.insertAdjacentHTML('beforeend','<circle id="dgc" fill="#fbbf24"/>');c=g.lastChild}c.setAttribute('cx',mx(unw(p.lo,(MV.x+MV.w/2)/1000*360-180)));c.setAttribute('cy',my(p.la));c.setAttribute('r',MV.w/($('#mp').clientWidth||340)*8)}return true};
 window.p8Up=e=>{if(!dg||e.pointerId!=dg.id)return oU(e);const d=dg;batal();if(e.type=='pointercancel'||(d.s==null&&!d.geser))return true;
@@ -111,7 +119,7 @@ let last=null;function fix(p){const c=p.coords,n={la:c.latitude,lo:c.longitude},
  if(kn!=null&&kn<60)L.sog=L.sog?L.sog*.6+kn*.4:kn;if(L.sog<.3)L.sog=0;if(hd!=null&&!isNaN(hd)&&kn>1){L.cog=hd;L.adaHd=1}
  jAdd(n);
  L.from=L.cur||n;L.to=n;L.t0=performance.now();if(!L.cur){L.cur=n;L.start=n;redraw(1)}
- const E=L.E||etaCalc();if(E.fromShip&&!C.W.length&&!C.saved&&E.legs.length&&remain(E,n).off>5){L.start=n;redraw()}}
+ const E=L.E||etaCalc();if(E.fromShip&&E.legs.length&&(!L.start||gcDist(L.start,n)>.2)){L.start=n;redraw()}}
 function start(){if(!navigator.geolocation)return toast(T('GPS tidak tersedia','GPS unavailable'));L.on=1;L.cur=L.to=last=null;L.sog=0;L.adaHd=0;L.baru=1;
  L.id=navigator.geolocation.watchPosition(fix,e=>{toast(T('GPS: ','GPS: ')+e.message);if(e.code==1)stop()},{enableHighAccuracy:true,maximumAge:0});
  navigator.wakeLock?.request('screen').then(w=>L.wake=w).catch(()=>{});requestAnimationFrame(anim);upd()}

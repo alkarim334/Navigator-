@@ -7,7 +7,7 @@ const DEV=LS.navigator_device_id||(LS.navigator_device_id=LS.nv_dev||'DEV-'+(cry
 const INFO=navigator.userAgent;
 const toast=m=>{$i('nvt')?.remove();const e=D.createElement('div');e.id='nvt';e.textContent=m;D.body.append(e);setTimeout(()=>e.remove(),5000)};
 const q=async p=>{const{data,error}=await p;if(error)throw Error(/policy|permission|ditolak/i.test(error.message)?'Akses ditolak server: '+error.message:error.message);return data};
-const wa=t=>`<a class="b" target="_blank" href="https://wa.me/${h(SET.whatsapp_number||C.wa)}?text=${encodeURIComponent('Halo Kapten, saya '+(U?.email||'')+' '+t)}">💬 Hubungi Admin via WhatsApp</a><p>Email Admin: ${h(SET.admin_email||C.owner)}</p>`;
+const wa=t=>`<a class="b" target="_blank" href="https://wa.me/${h(SET.whatsapp_number||C.wa)}?text=${encodeURIComponent('Halo Kapten, saya '+(U?.email||'')+' '+t)}">💬 Hubungi Admin via WhatsApp</a>`;
 const page=x=>{let e=$i('nvx');if(!e){e=D.createElement('div');e.id='nvx';D.body.append(e)}e.innerHTML=x},close=()=>$i('nvx')?.remove();
 const hello=n=>{const e=D.createElement('div');e.className='nvhi';e.textContent='Selamat Datang, '+n;D.body.append(e);setTimeout(()=>e.remove(),1000)};
 const card=x=>`<div class="nvc">${x}</div>`,btn=(a,t,v='',c='')=>`<button class="${c}" data-a="${a}" data-v="${h(v)}">${t}</button>`,inp=(id,ph,v='',t='text')=>`<input id="${id}" type="${t}" placeholder="${ph}" value="${h(v)}">`,val=i=>$i(i).value.trim();

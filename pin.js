@@ -33,7 +33,9 @@ window.p8Tap=(x,y)=>{if(!mode)return oT(x,y);const t=tempat(x,y);mode=0;P.push({
 const tombol=()=>{const b=$('#pnb');if(b)b.className='bt sm '+(mode?'':'d')};
 window.p8Btns=()=>oB()+`<button id="pnb" class="bt sm ${mode?'':'d'}" onclick="pinMode()" aria-label="Pin">📌</button>`;
 window.pinMode=()=>{mode=mode?0:1;tombol();if(mode){if(RU.on)p8RuOn();toast(T('Ketuk peta untuk pasang pin','Tap the map to drop a pin'));gps().then(()=>ovl())}ovl()};
-window.ovl=()=>{oO();gambar()};
+/* deretan tombol peta tidak boleh keluar dari peta: tambah kolom bila peta pendek */
+const rapikan=()=>{const b=$('#mbt'),m=$('#mp');if(!b||!m||!m.clientHeight)return;for(let n=1;n<5;n++){b.style.gridTemplateColumns='repeat('+n+',auto)';if(b.offsetHeight<=m.clientHeight-12)break}};
+window.ovl=()=>{oO();gambar();requestAnimationFrame(rapikan)};
 window.bagiLokasi=async()=>{
  /* pakai Posisi Kapal yang tersimpan (kartu di halaman), bukan ambil GPS baru */
  const sp=shPos(),m=sp.ok?{la:sp.lat,lo:sp.lon}:null,w=S.set.gpsT;

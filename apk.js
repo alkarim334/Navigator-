@@ -1,3 +1,9 @@
+/* GPS: bacaan pertama sering kasar (ratusan meter). Kumpulkan beberapa detik, pakai yang paling akurat. */
+(()=>{const g=navigator.geolocation;if(!g)return;const one=g.getCurrentPosition.bind(g),watch=g.watchPosition.bind(g),stop=g.clearWatch.bind(g);
+ g.getCurrentPosition=(ok,err,o)=>{if(!o?.enableHighAccuracy)return one(ok,err,o);let best=null,gagal=null,selesai=0;
+  const akhir=()=>{if(selesai)return;selesai=1;clearTimeout(t);stop(id);best?ok(best):err?.(gagal||{code:3,message:'timeout'})};
+  const id=watch(p=>{if(!best||p.coords.accuracy<best.coords.accuracy)best=p;if(best.coords.accuracy<=20)akhir()},e=>{gagal=e;if(e.code==1)akhir()},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+  const t=setTimeout(akhir,20000)}})();
 /* L3.11.0: download APK, upload APK (owner), notif versi, lupa password, wajib GPS presisi, notice peta */
 (()=>{
 const C=window.NV_CFG,T=(i,e)=>LG=='en'?e:i,native=!!window.Capacitor?.isNativePlatform?.(),H={apikey:C.key,'Content-Type':'application/json'},$q=s=>document.querySelector(s);

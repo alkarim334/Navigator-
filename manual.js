@@ -10,6 +10,7 @@ const _mn=t=>'<div class="s" style="margin:8px 0;padding:8px 10px;border-left:3p
 
 /* ---- Yang baru (terbaru di atas) ---- */
 const MAN_NEW=[
+['L3.12.2',['GPS menunggu sampai 20 detik dan memakai bacaan paling akurat. Perbaikan error saat memuat.','GPS waits up to 20 seconds and uses the most accurate reading. Load errors fixed.']],
 ['L3.12.0',['Auto lokasi saat dibuka (isian manual tidak ditimpa). Tekan lama lokasi tambahan untuk edit. LIVE meminta izin latar belakang dan layar hidup. Peta unduhan di APK tersimpan di folder pribadi app. Pin dan jejak tersimpan ke akun.','Auto location on open (manual entries kept). Hold an added place to edit. LIVE asks background and screen-on permission. APK maps are saved in app storage. Pins and tracks are saved to your account.']],
 ['L3.11.0',['Download APK di halaman login, Upload APK di Ruang Kapten, notif versi baru, Lupa password, wajib GPS presisi, peta unduhan di HTML jangan hapus data browser.','APK download on login page, APK upload in Captain room, update notice, Forgot password, precise GPS required, do not clear browser data for downloaded maps.']],
 ['L3.10.0',['Tombol 📍 Bagikan lokasi kapal tanpa rute. Tombol 📌 pasang pin di peta: menempel ke posisi saya, tahan untuk edit nama dan koordinat.','📍 Share ship position without a route. 📌 drops map pins: snaps to your position, hold to edit name and coordinates.']],

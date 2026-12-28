@@ -143,7 +143,7 @@ const fd=d=>{if(!d)return'-';const[y,m,t]=d.split('-');return L('df')=='MM/DD/YY
 const sum=(a,f,w)=>a.reduce((s,r)=>(!w||w(r))?s+(+f(r)||0):s,0);
 const addM=(d,n)=>{const x=new Date(d+'T00:00Z'),dy=x.getUTCDate();x.setUTCDate(1);x.setUTCMonth(x.getUTCMonth()+n);x.setUTCDate(Math.min(dy,new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,0)).getUTCDate()));return x.toISOString().slice(0,10)};
 const nd=d=>{const x=new Date(d+'T00:00Z');x.setUTCDate(x.getUTCDate()+1);return x.toISOString().slice(0,10)};
-function toast(t){const e=$('#ts');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',2800)}
+function toast(t){const e=$('#ts');if(!e)return;e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',2800)}
 const FK=()=>F=='all'?null:[F=='aktif'?S.akt:F],inK=(fk,r)=>!fk||fk.includes(r.k);
 const cats=j=>S.set.cats.filter(c=>c.j==j&&c.on).map(c=>c.n),kps=()=>S.set.kapal.map(k=>k.n);
 /* ===== RUMUS (sama dengan Excel) ===== */
@@ -484,7 +484,7 @@ new MutationObserver(ms=>{if(LG!='id'&&!trBusy&&!ms.every(m=>{const t=m.target.n
 go();
 /* ===== SINKRONISASI AKUN: data disimpan juga di akun Claude Anda (capability db, privat) =====
    Dipecah per 150 baris agar aman dari batas ukuran dokumen. Data terbaru (berdasarkan waktu) menang. */
-const ARR=['tx','kp','pn','tc','pt','by'],CHK=150;let CL=null,syncOk=false,prevC={},syncT;
+const ARR=['tx','kp','pn','tc','pt','by'],CHK=150;var CL=null,syncOk=false,prevC={},syncT;
 const setSt=t=>{$('#st').textContent=t};
 async function initSync(){try{if(!window.claude)return setSt('Mode lokal (data di browser ini)');const u=await claude.use('user'),db=await claude.use('db');
 if(!u||!db)return setSt('Mode lokal — buka lewat akun Claude untuk sinkron');const id=await u.id();if(!id)return setSt('Mode lokal');CL=db.collection('data/users/'+id);

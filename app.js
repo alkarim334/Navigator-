@@ -32,12 +32,17 @@ async function load(){P=await q(sb.from('profiles').select('*').eq('id',U.id).si
 async function boot(){
  if(!sb){if(!window.supabase)return page(card('<h2>Tidak ada internet</h2><p>Buka sekali saat online.</p>'));
   if(C.key.startsWith('TEMPEL'))return page(card('<h2>config.js belum diisi</h2><p>Tempel anon key Supabase, lalu upload ulang.</p>'));sb=window.supabase.createClient(C.url,C.key);PR.load?.().catch(()=>{})}
- const{data:{session}}=await sb.auth.getSession();if(!session){let c;try{c=JSON.parse(LS.nv_c)}catch{}if(c&&!navigator.onLine){U={id:c.id,email:''};return offline(Error('network'))}return location.pathname==='/register'?login(1):location.pathname==='/login'?login():guest()}U=session.user;
+ const batas=(p,ms)=>Promise.race([p,new Promise((_,x)=>setTimeout(()=>x(Error('network timeout')),ms))]);
+ let c0;try{c0=JSON.parse(LS.nv_c)}catch{}const siap=!!c0&&Date.now()<c0.until;
+ if(siap){U={id:c0.id,email:''};window.myAccess=c0.a;P=c0.p;OWN=c0.o;SUB=c0.s;SET=c0.t;IN=1;OFF=1;close();badge();go()}else guest();
+ let sesi;try{sesi=await batas(sb.auth.getSession(),8000)}catch{OFF=1;return toast('Mode offline')}
+ const session=sesi.data.session;if(siap&&!session&&(!navigator.onLine||/fetch|network/i.test(sesi.error?.message||'')))return;
+ if(!session){let c;try{c=JSON.parse(LS.nv_c)}catch{}if(c&&!navigator.onLine){U={id:c.id,email:''};return offline(Error('network'))}return location.pathname==='/register'?login(1):location.pathname==='/login'?login():guest()}U=session.user;
  let F=0;try{const c=JSON.parse(LS.nv_c);if(c.id===U.id&&Date.now()<c.until){window.myAccess=c.a;P=c.p;OWN=c.o;SUB=c.s;SET=c.t;IN=1;F=1;close();badge();go()}}catch{}
- try{OWN=await q(sb.rpc('is_owner'));await load();
+ try{OWN=await batas(q(sb.rpc('is_owner')),8000);await batas(load(),8000);
   if(!OWN&&LS.nv_login&&SET.force_logout_at&&Date.parse(SET.force_logout_at)>Date.parse(LS.nv_login))return out('Sesi berakhir, silakan login ulang');
   await check(null,F)}
- catch(e){offline(e)}}
+ catch(e){if(/fetch|network|load|timeout/i.test(e.message)){OFF=1;toast('Mode offline')}else offline(e)}}
 /* offline: pakai hasil server terakhir, maksimal 72 jam dan tidak melewati masa PRO */
 function offline(e){let c;try{c=JSON.parse(LS.nv_c)}catch{}
  if(c&&c.id===U?.id&&Date.now()<c.until&&/fetch|network|load/i.test(e.message)){window.myAccess=c.a;P=c.p;OWN=c.o;IN=1;OFF=1;close();badge();go();toast('Mode offline')}

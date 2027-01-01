@@ -497,7 +497,7 @@ function sync(){if(typeof cloudQueue=='function')try{cloudQueue()}catch(e){}if(!
 async function push(){try{const c={},m={set:S.set,akt:S.akt,n:S.n,c};for(const t of ARR){const a=S[t],k=Math.ceil(a.length/CHK);c[t]=k;for(let i=0;i<k;i++)await CL.doc(t+'_'+i).set({json:JSON.stringify(a.slice(i*CHK,(i+1)*CHK))});for(let i=k;i<(prevC[t]||0);i++)await CL.doc(t+'_'+i).delete()}
 await CL.doc('meta').set({ts:S.ts||Date.now(),json:JSON.stringify(m)});prevC=c;setSt('Tersimpan di akun ✓ '+new Date().toLocaleTimeString())}catch(e){setSt('Gagal simpan ke akun: '+(e.message||e.code))}}
 v1init();initSync();try{cloudInit()}catch(e){}
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</script><script src="supabase.js"></script>
 <script src="config.js"></script>
 <script src="sync.js"></script>
 <script src="pro.js"></script><script src="apk.js"></script>

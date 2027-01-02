@@ -10,6 +10,7 @@ const _mn=t=>'<div class="s" style="margin:8px 0;padding:8px 10px;border-left:3p
 
 /* ---- Yang baru (terbaru di atas) ---- */
 const MAN_NEW=[
+['L3.12.5',['Tulisan di bawah judul menunjukkan Mode online atau Mode offline. Login kembali seperti biasa saat ada jaringan.','The line under the title shows Online mode or Offline mode. Login works as usual when online.']],
 ['L3.12.3',['App bisa dibuka tanpa internet atau saat sinyal lemah.','The app opens without internet or on a weak signal.']],
 ['L3.12.2',['GPS menunggu sampai 20 detik dan memakai bacaan paling akurat. Perbaikan error saat memuat.','GPS waits up to 20 seconds and uses the most accurate reading. Load errors fixed.']],
 ['L3.12.0',['Auto lokasi saat dibuka (isian manual tidak ditimpa). Tekan lama lokasi tambahan untuk edit. LIVE meminta izin latar belakang dan layar hidup. Peta unduhan di APK tersimpan di folder pribadi app. Pin dan jejak tersimpan ke akun.','Auto location on open (manual entries kept). Hold an added place to edit. LIVE asks background and screen-on permission. APK maps are saved in app storage. Pins and tracks are saved to your account.']],
